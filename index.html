@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="img/icon.png">
+<meta property="og:title" content="Пухлик і Бухлик · Fluff &amp; Scruff">
+<meta property="og:description" content="Острів біля вирізу Мака, на якому живе Пухлик. Безкоштовно для macOS.">
+<meta property="og:image" content="https://dmytromelinevskyi.github.io/fluff-and-scruff/img/tabs/home-uk.jpg">
+<title>Пухлик і Бухлик · Fluff &amp; Scruff</title>
+<meta name="description" content="Острів біля вирізу Мака, на якому живе Пухлик. Безкоштовно для macOS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Silkscreen&display=swap">
+<style>
+/* Layout: a dark Mac screen edge with the island hanging from the notch, then the island's sections as a strip of real screens. */
+:root {
+  --night: #0a0d12;      /* the screen around the notch */
+  --panel: #131820;      /* cards */
+  --raise: #1c2330;      /* pressed controls, chips */
+  --line: rgba(214, 228, 248, .1);
+  --text: #eef2f8;
+  --muted: #9ba7b8;
+  --accent: #7abdff;     /* the island's "Sky" accent */
+  --accent-ink: #06182c;
+  --fur: #f6e2c4;        /* Fluff */
+  --display: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --body: "Nunito", ui-rounded, system-ui, -apple-system, sans-serif;
+  --pixel: "Silkscreen", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--night); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-font-smoothing: antialiased;
+}
+img.px { image-rendering: pixelated; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 112px; padding-block: 0 72px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 900; line-height: 1.1; }
+h3 { font-size: 19px; font-weight: 800; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 60ch; }
+.label { font-family: var(--pixel); font-size: 12px; letter-spacing: .08em; color: var(--accent); text-transform: uppercase; }
+section { display: flex; flex-direction: column; gap: 28px; }
+.head { display: flex; flex-direction: column; gap: 12px; }
+
+/* Top bar: language switch */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; justify-content: space-between; align-items: center;
+  max-width: 1080px; margin: 0 auto; padding-block: 14px; background: linear-gradient(var(--night) 70%, transparent); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--night); }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 900; font-size: 18px; color: var(--text); text-decoration: none; }
+.brand img { width: 30px; height: 30px; border-radius: 8px; }
+.lang { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.lang button { border: 0; background: transparent; color: var(--muted); font: 700 13px var(--body); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* Hero: the screen edge, the notch, the island opening out of it */
+.hero { display: grid; gap: 40px; justify-items: center; text-align: center; padding-top: 8px; }
+/* Room above the notch for Fluff, clear of the sticky bar. */
+.screen { width: 100%; max-width: 760px; position: relative; padding-top: 72px; }
+.notch { width: 26%; height: 22px; margin: 0 auto; background: #000; border-radius: 0 0 14px 14px; position: relative; z-index: 2; }
+.island { width: 100%; margin-top: -22px; border-radius: 0 0 4.12% 4.12% / 0 0 8.19% 8.19%; overflow: hidden; background: #000;
+  box-shadow: 0 30px 80px -30px rgba(122, 189, 255, .35), 0 0 0 1px var(--line);
+  transform-origin: top center; animation: open 900ms cubic-bezier(.2, .9, .25, 1.1) 200ms both; }
+.island img { display: block; width: 100%; height: auto; }
+@keyframes open { from { clip-path: inset(0 37% 92% 37% round 0 0 18px 18px); } to { clip-path: inset(0 0 0 0 round 0 0 4% 4%); } }
+.peek { position: absolute; width: 64px; left: 50%; top: 76px; translate: -50% -100%; z-index: 3; animation: hop 2.6s ease-in-out infinite; }
+@keyframes hop { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-10px); } }
+.hero h1 { font-size: clamp(44px, 8vw, 84px); font-weight: 900; line-height: .95; }
+.hero .lede { font-size: clamp(17px, 2.2vw, 20px); margin: 0 auto; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px 18px; justify-content: center; align-items: center; }
+.button { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: var(--accent-ink); text-decoration: none;
+  font: 900 18px var(--display); padding: 14px 26px; border-radius: 999px; transition: transform .15s ease, box-shadow .15s ease; }
+.button:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -10px rgba(122, 189, 255, .7); }
+.button svg { width: 18px; height: 18px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.fact { font-family: var(--pixel); font-size: 11px; color: var(--muted); border: 1px solid var(--line); padding: 4px 9px; border-radius: 6px; }
+
+/* Showcase: the island's sections */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.subtabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); align-self: flex-start; max-width: 100%; }
+.subtabs button { border: 0; background: transparent; color: var(--muted); font: 800 14px var(--body); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.subtabs button[aria-selected="true"] { background: var(--raise); color: var(--text); }
+.tabs button { border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 800 15px var(--body); padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.show { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.show .shot { border-radius: 0 0 4.12% 4.12% / 0 0 8.19% 8.19%; overflow: hidden; box-shadow: 0 0 0 1px var(--line); background: #000; }
+.show .shot img { display: block; width: 100%; height: auto; }
+.show .text { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.show .text p { color: var(--muted); }
+
+/* The closed island */
+.closed { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.moment { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.moment img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); }
+.moment b { font-size: 16px; }
+.moment span { color: var(--muted); font-size: 15px; }
+
+/* Mac extras */
+.extras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.extra { background: var(--panel); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.extra p { color: var(--muted); font-size: 15px; }
+.keys { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+kbd { font: 700 13px var(--body); color: var(--text); background: var(--raise); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 7px; padding: 1px 7px; }
+
+/* Everything on the island */
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.card { background: var(--panel); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.card p { color: var(--muted); font-size: 15px; }
+.card .label { margin-bottom: 4px; }
+
+/* Fluff grows */
+.fluffs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.fluff { display: flex; flex-direction: column; align-items: center; gap: 6px; background: var(--panel); border-radius: 18px; padding: 14px 6px 12px; }
+.fluff img { width: 64px; height: 64px; }
+.fluff span { font-size: 13px; color: var(--muted); text-align: center; line-height: 1.25; }
+.fluff:hover img { animation: hop 0.6s ease-in-out; }
+/* A hint at Fluff's other side, across the whole row. */
+.fluff.scruff { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 14px; padding: 10px 16px; }
+.fluff.scruff span { font-size: 15px; font-weight: 600; color: var(--text, inherit); }
+
+/* Ukraine */
+.ua { background: linear-gradient(135deg, rgba(0, 87, 183, .22), rgba(255, 215, 0, .12)); border: 1px solid var(--line); border-radius: 28px; padding: clamp(22px, 4vw, 40px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px; align-items: center; }
+.ua ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.ua li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; }
+.ua li b { display: block; }
+.ua li span { color: var(--muted); font-size: 15px; }
+.dot { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); margin-top: 9px; }
+.ua .shot { border-radius: 0 0 4.12% 4.12% / 0 0 8.19% 8.19%; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--line); }
+.ua .shot img { display: block; width: 100%; height: auto; }
+
+/* Vault */
+.vault { background: linear-gradient(135deg, rgba(110, 180, 255, .16), rgba(70, 210, 160, .10)); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.friends { background: linear-gradient(135deg, rgba(255, 120, 180, .16), rgba(255, 170, 60, .10)); }
+.frshots { display: grid; gap: 18px; justify-items: center; }
+.frshots .shot { width: 100%; }
+.chatshot { width: 62%; border-radius: 14px; overflow: hidden; background: #2a2a2a; box-shadow: 0 14px 34px rgba(0, 0, 0, .35), 0 0 0 1px var(--line); }
+.chatshot img { display: block; width: 100%; height: auto; }
+
+/* Privacy */
+.privacy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 32px; align-items: start; }
+.hosts { display: grid; gap: 10px; }
+.host { background: var(--panel); border-radius: 16px; padding: 14px 16px; display: grid; gap: 2px; }
+.host b { font-size: 16px; }
+.host span { color: var(--muted); font-size: 15px; }
+
+/* Thanks and help */
+.end { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.end .card { gap: 10px; }
+.copy { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.copy code { font: 700 15px var(--body); color: var(--text); background: var(--raise); padding: 6px 10px; border-radius: 10px; user-select: all; }
+.copy button, .soon { border: 1px solid var(--line); background: var(--raise); color: var(--text); font: 700 14px var(--body); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.soon { cursor: default; color: var(--muted); }
+.brew { justify-content: center; }
+.brew small { color: var(--muted); font-size: 14px; width: 100%; text-align: center; }
+.brew code { font: 600 14px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; user-select: all; }
+.end .brew { justify-content: flex-start; }
+.end .brew small { text-align: left; }
+footer { color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 20px; }
+
+@media (max-width: 860px) {
+  .show, .ua, .privacy { grid-template-columns: minmax(0, 1fr); }
+  .grid, .end, .closed, .extras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fluffs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wrap { gap: 80px; }
+}
+@media (max-width: 520px) {
+  .grid, .end, .closed, .extras { grid-template-columns: minmax(0, 1fr); }
+  .peek { width: 48px; top: 60px; }
+  .screen { padding-top: 56px; }
+  .notch { height: 14px; margin-top: 0; }
+  .island { margin-top: -14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .island, .peek, .fluff:hover img { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="#top"><img src="img/icon.png" alt=""><span data-t="app">Пухлик і Бухлик</span></a>
+  <nav class="lang" aria-label="Мова · Language">
+    <button type="button" data-lang="uk" aria-pressed="true">Укр</button>
+    <button type="button" data-lang="en" aria-pressed="false">Eng</button>
+  </nav>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero" aria-labelledby="title">
+    <div class="screen">
+      <img class="px peek" src="img/fluff-happy.png" alt="">
+      <div class="notch" aria-hidden="true"></div>
+      <div class="island"><img data-shot="home" src="img/tabs/home-uk.jpg" alt="Відкритий острів «Пухлик і Бухлик»: відлік до відключення світла, заряд пристроїв, годинник, стан Мака, тривоги, музика і світовий час" width="1360" height="684"></div>
+    </div>
+    <div class="head" style="align-items:center">
+      <h1 id="title" data-t="app">Пухлик і Бухлик</h1>
+      <p class="lede" data-t="lede">Острів біля вирізу Мака, на якому живе Пухлик. Наведи мишку на чубчик — і під рукою музика, таймер, календар, сейф з картками й документами, тривоги й графік світла.</p>
+    </div>
+    <div class="cta">
+      <a class="button" href="https://github.com/dmytromelinevskyi/fluff-and-scruff-releases/releases/latest/download/Fluff-and-Scruff.dmg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 21h14"/></svg>
+        <span data-t="download">Завантажити для Mac</span>
+      </a>
+      <div class="copy brew"><small data-t="orBrew">або одним рядком у Терміналі, через Homebrew:</small><code id="brewHero">brew install --cask dmytromelinevskyi/tap/fluff-and-scruff</code><button type="button" data-copy="brewHero" data-t="copy">Копіювати</button></div>
+    </div>
+    <div class="facts">
+      <span class="fact" data-t="free">Безкоштовно</span>
+      <span class="fact">macOS 14+</span>
+      <span class="fact">Apple Silicon · Intel</span>
+      <span class="fact" data-t="signed">Підписано Apple</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="islandTitle">
+    <div class="head">
+      <span class="label" data-t="islandLabel">Острів</span>
+      <h2 id="islandTitle" data-t="islandTitle">Усе, що треба, — у вирізі над робочим столом</h2>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Розділи острова" id="sections"></div>
+    <div class="subtabs" role="tablist" aria-label="Вкладки розділу" id="subtabs"></div>
+    <div class="show">
+      <div class="shot"><img id="showImg" src="img/tabs/home-uk.jpg" alt="" width="1360" height="684"></div>
+      <div class="text">
+        <h3 id="showTitle">Головна з блоків</h3>
+        <p id="showText">Відлік до відключення світла, заряд навушників і мишки, годинник, тривоги, музика — збери головну сам. Кожен блок буває маленьким, широким, високим або великим.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="closedTitle">
+    <div class="head">
+      <span class="label" data-t="closedLabel">Закритий острів</span>
+      <h2 id="closedTitle" data-t="closedTitle">Навіть закритий, острів показує головне</h2>
+      <p class="lede" data-t="closedText">Біля вирізу живе Пухлик, а поруч з’являється те, що відбувається зараз. Відкривати нічого не треба.</p>
+    </div>
+    <div class="closed">
+      <div class="moment"><img data-closed="music" src="img/closed/closed-music-uk.jpg" alt="" width="1200" height="168"><b data-t="k1h">Грає музика</b><span data-t="k1p">Обкладинка й еквалайзер у кольорі пісні.</span></div>
+      <div class="moment"><img data-closed="alert" src="img/closed/closed-alert-uk.jpg" alt="" width="1200" height="168"><b data-t="k2h">Повітряна тривога</b><span data-t="k2p">Острів пульсує червоним, Пухлик ховається під ковдру. На відбій — зелений.</span></div>
+      <div class="moment"><img data-closed="claude" src="img/closed/closed-claude-uk.jpg" alt="" width="1200" height="168"><b data-t="k3h">Claude працює</b><span data-t="k3p">Скільки агентів зайнято і як довго. Закінчать — острів підморгне.</span></div>
+      <div class="moment"><img data-closed="waiting" src="img/closed/closed-waiting-uk.jpg" alt="" width="1200" height="168"><b data-t="k4h">Claude чекає на тебе</b><span data-t="k4p">Жовтим, коли агенту потрібна твоя відповідь.</span></div>
+      <div class="moment"><img data-closed="timer" src="img/closed/closed-timer-uk.jpg" alt="" width="1200" height="168"><b data-t="k5h">Pomodoro</b><span data-t="k5p">Скільки лишилося до перерви, видно краєм ока.</span></div>
+      <div class="moment"><img data-closed="idle" src="img/closed/closed-idle-uk.jpg" alt="" width="1200" height="168"><b data-t="k6h">Тиша</b><span data-t="k6p">Коли нічого не відбувається, біля вирізу лише Пухлик.</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="vaultTitle">
+    <div class="ua vault">
+      <div class="shot"><img data-shot="vault-files" src="img/tabs/vault-files-uk.jpg" alt="Сейф на острові: зашифровані файли" width="1360" height="684" loading="lazy"></div>
+      <div class="head">
+        <span class="label" data-t="vaultLabel">Сейф</span>
+        <h2 id="vaultTitle" data-t="vaultTitle">Картки, реквізити й ключі — під рукою, але під замком</h2>
+        <ul>
+          <li><span class="dot"></span><div><b data-t="v1h">Відкривається відбитком</b><span data-t="v1p">Touch ID або пароль Мака. Сейф сам закривається за п’ять хвилин або разом з островом.</span></div></li>
+          <li><span class="dot"></span><div><b data-t="v2h">Копіюєш одним кліком</b><span data-t="v2p">Номер картки, IBAN, особовий рахунок — без пробілів і зайвого. Скопійоване не потрапляє в історію буфера.</span></div></li>
+          <li><span class="dot"></span><div><b data-t="v3h">Файли зашифровані</b><span data-t="v3p">Ключі, сертифікати й скани — під AES-256 і лише на цьому Маку. Перетягни файл на острів, а оригінал прибери в Кошик.</span></div></li>
+          <li><span class="dot"></span><div><b data-t="v4h">Не видно на скриншотах</b><span data-t="v4p">Вікно сейфа не потрапляє в скриншоти й демонстрацію екрана. CVV і PIN показуються лише після відбитка й ніколи не копіюються.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="extrasTitle">
+    <div class="head">
+      <span class="label" data-t="extrasLabel">Для Мака</span>
+      <h2 id="extrasTitle" data-t="extrasTitle">Дрібниці, яких бракує в macOS</h2>
+      <p class="lede" data-t="extrasText">Кожну можна ввімкнути або вимкнути в налаштуваннях Пухлика.</p>
+    </div>
+    <div class="extras">
+      <div class="extra"><h3 data-t="x1h">Текст з екрана</h3><p data-t="x1p">Виділи будь-що на екрані — картинку, відео, скан — і текст з нього одразу в буфері.</p><div class="keys"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>1</kbd></div></div>
+      <div class="extra"><h3 data-t="x2h">Скриншоти без затримки</h3><p data-t="x2p">Скриншот потрапляє в буфер одразу, без п’ятисекундного прев’ю в кутку, і зберігається в історії.</p></div>
+      <div class="extra"><h3 data-t="x3h">Клік по Доку згортає</h3><p data-t="x3p">Як у Windows: клікни по іконці програми, в якій працюєш, — вона згорнеться або сховається. Ще клік — повернеться.</p></div>
+      <div class="extra"><h3 data-t="x4h">⌘Tab з вікнами</h3><p data-t="x4p">Перемикач показує кожне вікно з картинкою, з усіх робочих столів і згорнуті. А при наведенні на іконку в Доці — вікна цієї програми.</p><div class="keys"><kbd>⌘</kbd><kbd>Tab</kbd></div></div>
+      <div class="extra"><h3 data-t="x5h">Командний рядок</h3><p data-t="x5p">Програми, пошук, калькулятор і курси валют в одному полі.</p><div class="keys"><kbd>⌥</kbd><kbd data-t="space">Пробіл</kbd></div></div>
+      <div class="extra"><h3 data-t="x6h">Піпетка і правка картинок</h3><p data-t="x6p">Колір з будь-якого місця екрана — в HEX у буфер. Картинку з буфера можна обрізати й підписати.</p><div class="keys"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>2</kbd></div></div>
+      <div class="extra"><h3 data-t="x7h">Вибір браузера для посилань</h3><p data-t="x7p">Посилання з Telegram чи Slack — у потрібний браузер або профіль Chrome: «Особистий», «Робочий».</p></div>
+      <div class="extra"><h3 data-t="x8h">Вирізати й вставити файли</h3><p data-t="x8p">⌘X і ⌘V у Finder переносять файли, як у Windows.</p><div class="keys"><kbd>⌘</kbd><kbd>X</kbd><kbd>⌘</kbd><kbd>V</kbd></div></div>
+      <div class="extra"><h3 data-t="x9h">⌘Q тільки утриманням</h3><p data-t="x9p">Програма не закриється від випадкового натискання.</p></div>
+      <div class="extra"><h3 data-t="x10h">Сніпети</h3><p data-t="x10p">Короткі скорочення розгортаються в повний текст, поки друкуєш: адреса, реквізити, шаблон листа.</p></div>
+      <div class="extra"><h3 data-t="x11h">Видалення програм начисто</h3><p data-t="x11p">Разом із налаштуваннями, кешем і рештками в Бібліотеці.</p></div>
+      <div class="extra"><h3 data-t="x12h">Яскравість і Bluetooth</h3><p data-t="x12p">Клавіші яскравості керують зовнішнім монітором під мишкою. Bluetooth вимикається, поки Мак спить, а «Музика» не запускається сама.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="allTitle">
+    <div class="head">
+      <span class="label" data-t="allLabel">Що вміє</span>
+      <h2 id="allTitle" data-t="allTitle">Маленький острів, багато корисного</h2>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="label" data-t="c1l">Головна</span><h3 data-t="c1h">Блоки, які розставляєш сам</h3><p data-t="c1p">П’ятнадцять блоків у чотирьох розмірах: від годинника до стану батареї.</p></div>
+      <div class="card"><span class="label" data-t="c2l">Звук</span><h3 data-t="c2h">Плеєр і гучність кожної програми</h3><p data-t="c2p">Spotify і Музика, тексти пісень, окрема гучність для Zoom, браузера чи гри.</p></div>
+      <div class="card"><span class="label" data-t="c3l">Час</span><h3 data-t="c3h">Таймер, Pomodoro, зустрічі</h3><p data-t="c3p">Лінійка-таймер, найближча зустріч з календарів Google, Outlook чи iCloud, годинник світу.</p></div>
+      <div class="card"><span class="label" data-t="c4l">Файли</span><h3 data-t="c4h">Буфер, полиця, нотатки</h3><p data-t="c4p">Історія буфера обміну, полиця, куди кидаєш файли на потім, і швидкі нотатки.</p></div>
+      <div class="card"><span class="label" data-t="c5l">Мак</span><h3 data-t="c5h">⌘Tab з вікнами і швидкі дії</h3><p data-t="c5p">Перемикач вікон з усіх робочих столів, пристрої, живлення, «не засинати» в один клік.</p></div>
+      <div class="card"><span class="label" data-t="c6l">ШІ-агенти</span><h3 data-t="c6h">Claude і Codex на виду</h3><p data-t="c6p">Острів підсвічується, коли агент закінчив роботу або чекає на тебе.</p></div>
+      <div class="card"><span class="label" data-t="c7l">Сейф</span><h3 data-t="c7h">Картки, реквізити, документи</h3><p data-t="c7p">Комуналка, пошти, адреси, нотатки й файли — з теками, пошуком і відбитком.</p></div>
+      <div class="card"><span class="label" data-t="c8l">Гардероб</span><h3 data-t="c8h">Речі за пушинки</h3><p data-t="c8p">Пушинки дають за квести, дні з Пухликом, їжу й рівні. На них — 35 речей, від окулярів до реактивного ранця.</p></div>
+      <div class="card"><span class="label" data-t="c9l">Свята</span><h3 data-t="c9h">Свята й секрети</h3><p data-t="c9p">На Новий рік, Валентина, День Незалежності й Хелловін Пухлик перевдягається сам. А ще є секретний образ — знайди його.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="fluffTitle">
+    <div class="head">
+      <span class="label" data-t="fluffLabel">Пухлик</span>
+      <h2 id="fluffTitle" data-t="fluffTitle">Пухлик живе своїм життям</h2>
+      <p class="lede" data-t="fluffText">Він їсть, спить, ховається під ковдру під час тривоги, слухає музику разом з тобою і росте: 51 рівень, 18 емоцій і гардероб, який купуєш за пушинки.</p>
+    </div>
+    <div class="fluffs">
+      <div class="fluff"><img class="px" src="img/fluff-happy.png" alt=""><span data-t="m1">радіє</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-eating.png" alt=""><span data-t="m2">їсть</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-listening.png" alt=""><span data-t="m3">слухає музику</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-caffeinated.png" alt=""><span data-t="m4">тримає Мак без сну</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-hiding.png" alt=""><span data-t="m5">ховається від тривоги</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-hot.png" alt=""><span data-t="m6">Мак перегрівся</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-racing.png" alt=""><span data-t="m7">у фокусі</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-sleeping.png" alt=""><span data-t="m8">спить</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-love.png" alt=""><span data-t="n1">закохався</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-laughing.png" alt=""><span data-t="n2">сміється</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-surprised.png" alt=""><span data-t="n3">здивувався</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-posing.png" alt=""><span data-t="n4">позує для скриншота</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-dancing.png" alt=""><span data-t="n5">танцює в п’ятницю</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-sneezing.png" alt=""><span data-t="n6">чхає</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-clapping.png" alt=""><span data-t="n7">аплодує Claude</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-proud.png" alt=""><span data-t="n8">пишається</span></div>
+      <div class="fluff"><img class="px" src="img/look-king.png" alt=""><span data-t="l1">король</span></div>
+      <div class="fluff"><img class="px" src="img/look-wizard.png" alt=""><span data-t="l2">чарівник</span></div>
+      <div class="fluff"><img class="px" src="img/look-surfer.png" alt=""><span data-t="l3">серфер</span></div>
+      <div class="fluff"><img class="px" src="img/look-panda.png" alt=""><span data-t="l4">панда</span></div>
+      <div class="fluff"><img class="px" src="img/look-cyber.png" alt=""><span data-t="l5">кіберпухлик</span></div>
+      <div class="fluff"><img class="px" src="img/look-santa.png" alt=""><span data-t="l6">Санта</span></div>
+      <div class="fluff"><img class="px" src="img/look-unicorn.png" alt=""><span data-t="l7">єдиноріг</span></div>
+      <div class="fluff"><img class="px" src="img/look-dragon.png" alt=""><span data-t="l8">дракон</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-fighting.png" alt=""><span data-t="p1">рубається в Мортал Комбат</span></div>
+      <div class="fluff"><img class="px" src="img/fluff-football.png" alt=""><span data-t="p2">чеканить м’яч у ФІФА</span></div>
+      <div class="fluff"><img class="px" src="img/scruff-fighting.png" alt=""><span data-t="p3">Бухлик теж б’ється</span></div>
+      <div class="fluff"><img class="px" src="img/scruff-football.png" alt=""><span data-t="p4">Бухлик за збірну</span></div>
+      <div class="fluff"><img class="px" src="img/scruff-look-amber.png" alt=""><span data-t="p5">Пінний Бухлик</span></div>
+      <div class="fluff"><img class="px" src="img/scruff-look-beerKing.png" alt=""><span data-t="p6">Пивний король</span></div>
+      <div class="fluff"><img class="px" src="img/scruff-look-sanitary.png" alt=""><span data-t="p7">Санітар</span></div>
+      <div class="fluff"><img class="px" src="img/scruff-look-dusty.png" alt=""><span data-t="p8">Запилений</span></div>
+      <div class="fluff scruff"><img class="px" src="img/scruff.png" alt=""><span data-t="sk">Не доводь Пухлика до Бухлика 🍺 18+</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="friendsTitle">
+    <div class="ua vault friends">
+      <div class="frshots">
+        <div class="shot"><img data-shot="friends" src="img/tabs/friends-uk.jpg" alt="Вкладка «Друзі» на острові" width="1360" height="684" loading="lazy"></div>
+        <div class="chatshot"><img data-shot="chat" src="img/tabs/chat-uk.jpg" alt="Вікно чату з другом" width="800" height="780" loading="lazy"></div>
+      </div>
+      <div class="head">
+        <span class="label" data-t="frLabel">Нове</span>
+        <h2 id="friendsTitle" data-t="frTitle">Пухлик знає тебе і дружить з іншими Пухликами</h2>
+        <ul>
+          <li><span class="dot"></span><div><b data-t="f1h">Пухлики-друзі</b><span data-t="f1p">В одній Wi-Fi мережі Пухлики знаходять одне одного самі, а з Маком будь-де дружать за кодом через iCloud. Сердечка, фрази, свої повідомлення й гості на острові, усе зашифровано.</span></div></li>
+          <li><span class="dot"></span><div><b data-t="fch">Чат із друзями</b><span data-t="fcp">Уся розмова в окремому вікні: повідомлення, фрази, сердечка й візити. Листування зберігається лише на твоєму Маку.</span></div></li>
+          <li><span class="dot"></span><div><b data-t="f2h">Знає твій день</b><span data-t="f2p">Помічає, коли ти прийшов раніше, засидівся чи третій день поспіль у Xcode. Без жодної нейромережі: щоденник лишається на Маку.</span></div></li>
+          <li><span class="dot"></span><div><b data-t="f3h">Реагує на програми</b><span data-t="f3p">Ігри, дзвінки, месенджери, код — у Пухлика й Бухлика на все своя фраза. А в неділю ввечері — підсумок тижня.</span></div></li>
+          <li><span class="dot"></span><div><b data-t="f4h">Бухлик 18+</b><span data-t="f4p">11 образів за ачівки, міні-гра «Пивний дощ», Мортал Комбат і ФІФА. Пухлик стає Бухликом, коли живеш, як він: срач на столі, ночі за Маком, тижні без перезавантаження.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="uaTitle">
+    <div class="ua">
+      <div class="head">
+        <span class="label" data-t="uaLabel">Україна</span>
+        <h2 id="uaTitle" data-t="uaTitle">Зроблено в Україні — і для України</h2>
+        <ul>
+          <li><span class="dot"></span><div><b data-t="u1h">Повітряні тривоги</b><span data-t="u1p">Острів світиться червоним, коли в твоїй області тривога, і зеленим на відбій.</span></div></li>
+          <li><span class="dot"></span><div><b data-t="u2h">Графіки відключень</b><span data-t="u2p">Коли зникне й повернеться світло за твоєю адресою — у Києві, Дніпрі, Одесі та інших містах.</span></div></li>
+          <li><span class="dot"></span><div><b data-t="u3h">Курс НБУ</b><span data-t="u3p">Будь-яка валюта на будь-який день з 1996 року, зміна за день і графік за місяць.</span></div></li>
+          <li><span class="dot"></span><div><b data-t="u4h">Податки ФОП</b><span data-t="u4p">Пухлик нагадає про єдиний податок, військовий збір і ЄСВ за п’ять днів до строку.</span></div></li>
+        </ul>
+      </div>
+      <div class="shot"><img data-shot="rates" src="img/tabs/rates-uk.jpg" alt="Вкладка «Курс НБУ» на острові" width="1360" height="684"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="privacyTitle" class="privacy">
+    <div class="head">
+      <span class="label" data-t="privLabel">Приватність</span>
+      <h2 id="privacyTitle" data-t="privTitle">Твоє лишається на твоєму Маку</h2>
+      <p class="lede" data-t="privText">Улюбленець, нотатки, буфер обміну й налаштування зберігаються лише на цьому Маку. Сейф — у Зв’язці ключів без iCloud, файли в ньому зашифровані. Без реєстрації, статистики й реклами. В інтернет Пухлик ходить тільки сюди:</p>
+    </div>
+    <div class="hosts">
+      <div class="host"><b data-t="h1h">Оновлення</b><span data-t="h1p">GitHub: чи вийшла нова версія. Про тебе нічого не передається.</span></div>
+      <div class="host"><b data-t="h2h">Тривоги</b><span data-t="h2p">siren.pp.ua та ubilling.net.ua: загальний список тривог. Твоя область лишається на Маку.</span></div>
+      <div class="host"><b data-t="h3h">Світло</b><span data-t="h3p">YASNO отримує вулицю й будинок, які ти вказав, щоб надіслати графік.</span></div>
+      <div class="host"><b data-t="h4h">Тексти пісень і обкладинки</b><span data-t="h4p">lrclib.net та iTunes отримують назву пісні й виконавця.</span></div>
+      <div class="host"><b data-t="h5h">Курс валют</b><span data-t="h5p">bank.gov.ua: офіційний курс НБУ.</span></div>
+      <div class="host"><b data-t="h6h">Друзі</b><span data-t="h6p">Твоя Wi-Fi мережа напряму, а через інтернет — iCloud Apple: усе зашифровано, Apple бачить лише випадкові номери скриньок. Друзі бачать ім’я улюбленця, його вигляд і настрій.</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="endTitle">
+    <div class="head">
+      <span class="label" data-t="endLabel">Безкоштовно</span>
+      <h2 id="endTitle" data-t="endTitle">Пухлик безкоштовний. Назавжди.</h2>
+    </div>
+    <div class="end">
+      <div class="card">
+        <h3 data-t="e1h">Встановити</h3>
+        <p data-t="e1p">Завантаж Fluff-and-Scruff.dmg і відкрий Пухлика — він сам запропонує переїхати в «Програми». Оновлення Пухлик теж пропонує сам.</p>
+        <a class="button" style="align-self:flex-start;font-size:15px;padding:10px 18px" href="https://github.com/dmytromelinevskyi/fluff-and-scruff-releases/releases/latest/download/Fluff-and-Scruff.dmg" data-t="download">Завантажити для Mac</a>
+        <div class="copy brew"><small data-t="orBrewShort">Або через Homebrew:</small><code id="brewEnd">brew install --cask dmytromelinevskyi/tap/fluff-and-scruff</code><button type="button" data-copy="brewEnd" data-t="copy">Копіювати</button></div>
+      </div>
+      <div class="card">
+        <h3 data-t="e2h">Подякувати</h3>
+        <p data-t="e2p">Без платної версії й підписок. Якщо Пухлик тобі допомагає — пригости його насіннячком: банка monobank приймає будь-яку картку, Apple Pay і Google Pay.</p>
+        <a class="button" style="align-self:flex-start;font-size:15px;padding:10px 18px" href="https://send.monobank.ua/jar/7NYYW2FySE" target="_blank" rel="noopener" data-t="jar">Пригостити Пухлика 🌻</a>
+      </div>
+      <div class="card">
+        <h3 data-t="e3h">Щось не так?</h3>
+        <p data-t="e3p">Напиши нам — або натисни «Повідомити про проблему» в налаштуваннях Пухлика.</p>
+        <div class="copy"><code id="mail">dibslysupport@gmail.com</code><button type="button" id="copyMail" data-copy="mail" data-t="copy">Копіювати</button></div>
+      </div>
+    </div>
+    <footer>
+      <span><span data-t="app">Пухлик і Бухлик</span> · <span data-t="made">зроблено в Україні</span></span>
+      <a href="https://github.com/dmytromelinevskyi/fluff-and-scruff-releases/releases" data-t="releases">Усі версії на GitHub</a>
+    </footer>
+  </section>
+</main>
+
+<script>
+const text = {
+  uk: {
+    app: "Пухлик і Бухлик",
+    lede: "Острів біля вирізу Мака, на якому живе Пухлик. Наведи мишку на чубчик — і під рукою музика, таймер, календар, сейф з картками й документами, тривоги й графік світла.",
+    download: "Завантажити для Mac", free: "Безкоштовно", signed: "Підписано Apple",
+    islandLabel: "Острів", islandTitle: "Усе, що треба, — у вирізі над робочим столом",
+    tabHome: "Головна", tabMusic: "Музика", tabTime: "Час", tabRates: "Курс НБУ",
+    allLabel: "Що вміє", allTitle: "Маленький острів, багато корисного",
+    c1l: "Головна", c1h: "Блоки, які розставляєш сам", c1p: "П’ятнадцять блоків у чотирьох розмірах: від годинника до стану батареї.",
+    c2l: "Звук", c2h: "Плеєр і гучність кожної програми", c2p: "Spotify і Музика, тексти пісень, окрема гучність для Zoom, браузера чи гри.",
+    c3l: "Час", c3h: "Таймер, Pomodoro, зустрічі", c3p: "Лінійка-таймер, найближча зустріч з календарів Google, Outlook чи iCloud, годинник світу.",
+    c4l: "Файли", c4h: "Буфер, полиця, нотатки", c4p: "Історія буфера обміну, полиця, куди кидаєш файли на потім, і швидкі нотатки.",
+    c5l: "Мак", c5h: "⌘Tab з вікнами і швидкі дії", c5p: "Перемикач вікон з усіх робочих столів, пристрої, живлення, «не засинати» в один клік.",
+    c6l: "ШІ-агенти", c6h: "Claude і Codex на виду", c6p: "Острів підсвічується, коли агент закінчив роботу або чекає на тебе.",
+    c7l: "Сейф", c7h: "Картки, реквізити, документи", c7p: "Комуналка, пошти, адреси, нотатки й файли — з теками, пошуком і відбитком.",
+    c8l: "Гардероб", c8h: "Речі за пушинки", c8p: "Пушинки дають за квести, дні з Пухликом, їжу й рівні. На них — 35 речей, від окулярів до реактивного ранця.",
+    c9l: "Свята", c9h: "Свята й секрети", c9p: "На Новий рік, Валентина, День Незалежності й Хелловін Пухлик перевдягається сам. А ще є секретний образ — знайди його.",
+    n1: "закохався", n2: "сміється", n3: "здивувався", n4: "позує для скриншота", n5: "танцює в п’ятницю", n6: "чхає", n7: "аплодує Claude", n8: "пишається",
+    vaultLabel: "Сейф", vaultTitle: "Картки, реквізити й ключі — під рукою, але під замком",
+    v1h: "Відкривається відбитком", v1p: "Touch ID або пароль Мака. Сейф сам закривається за п’ять хвилин або разом з островом.",
+    v2h: "Копіюєш одним кліком", v2p: "Номер картки, IBAN, особовий рахунок — без пробілів і зайвого. Скопійоване не потрапляє в історію буфера.",
+    v3h: "Файли зашифровані", v3p: "Ключі, сертифікати й скани — під AES-256 і лише на цьому Маку. Перетягни файл на острів, а оригінал прибери в Кошик.",
+    v4h: "Не видно на скриншотах", v4p: "Вікно сейфа не потрапляє в скриншоти й демонстрацію екрана. CVV і PIN показуються лише після відбитка й ніколи не копіюються.",
+    fluffLabel: "Пухлик", fluffTitle: "Пухлик живе своїм життям",
+    fluffText: "Він їсть, спить, ховається під ковдру під час тривоги, слухає музику разом з тобою і росте: 51 рівень, 18 емоцій і гардероб, який купуєш за пушинки.",
+    m1: "радіє", m2: "їсть", m3: "слухає музику", m4: "тримає Мак без сну", m5: "ховається від тривоги", m6: "Мак перегрівся", m7: "у фокусі", m8: "спить",
+    l1: "король", l2: "чарівник", l3: "серфер", l4: "панда", l5: "кіберпухлик", l6: "Санта", l7: "єдиноріг", l8: "дракон",
+    sk: "Не доводь Пухлика до Бухлика 🍺 18+",
+    p1: "рубається в Мортал Комбат", p2: "чеканить м’яч у ФІФА", p3: "Бухлик теж б’ється", p4: "Бухлик за збірну", p5: "Пінний Бухлик", p6: "Пивний король", p7: "Санітар", p8: "Запилений",
+    frLabel: "Нове", frTitle: "Пухлик знає тебе і дружить з іншими Пухликами",
+    f1h: "Пухлики-друзі", f1p: "В одній Wi-Fi мережі Пухлики знаходять одне одного самі, а з Маком будь-де дружать за кодом через iCloud. Сердечка, фрази, свої повідомлення й гості на острові, усе зашифровано.",
+    fch: "Чат із друзями", fcp: "Уся розмова в окремому вікні: повідомлення, фрази, сердечка й візити. Листування зберігається лише на твоєму Маку.",
+    f2h: "Знає твій день", f2p: "Помічає, коли ти прийшов раніше, засидівся чи третій день поспіль у Xcode. Без жодної нейромережі: щоденник лишається на Маку.",
+    f3h: "Реагує на програми", f3p: "Ігри, дзвінки, месенджери, код — у Пухлика й Бухлика на все своя фраза. А в неділю ввечері — підсумок тижня.",
+    f4h: "Бухлик 18+", f4p: "11 образів за ачівки, міні-гра «Пивний дощ», Мортал Комбат і ФІФА. Пухлик стає Бухликом, коли живеш, як він: срач на столі, ночі за Маком, тижні без перезавантаження.",
+    uaLabel: "Україна", uaTitle: "Зроблено в Україні — і для України",
+    u1h: "Повітряні тривоги", u1p: "Острів світиться червоним, коли в твоїй області тривога, і зеленим на відбій.",
+    u2h: "Графіки відключень", u2p: "Коли зникне й повернеться світло за твоєю адресою — у Києві, Дніпрі, Одесі та інших містах.",
+    u3h: "Курс НБУ", u3p: "Будь-яка валюта на будь-який день з 1996 року, зміна за день і графік за місяць.",
+    u4h: "Податки ФОП", u4p: "Пухлик нагадає про єдиний податок, військовий збір і ЄСВ за п’ять днів до строку.",
+    privLabel: "Приватність", privTitle: "Твоє лишається на твоєму Маку",
+    privText: "Улюбленець, нотатки, буфер обміну й налаштування зберігаються лише на цьому Маку. Сейф — у Зв’язці ключів без iCloud, файли в ньому зашифровані. Без реєстрації, статистики й реклами. В інтернет Пухлик ходить тільки сюди:",
+    h1h: "Оновлення", h1p: "GitHub: чи вийшла нова версія. Про тебе нічого не передається.",
+    h2h: "Тривоги", h2p: "siren.pp.ua та ubilling.net.ua: загальний список тривог. Твоя область лишається на Маку.",
+    h3h: "Світло", h3p: "YASNO отримує вулицю й будинок, які ти вказав, щоб надіслати графік.",
+    h4h: "Тексти пісень і обкладинки", h4p: "lrclib.net та iTunes отримують назву пісні й виконавця.",
+    h5h: "Курс валют", h5p: "bank.gov.ua: офіційний курс НБУ.", h6h: "Друзі", h6p: "Твоя Wi-Fi мережа напряму, а через інтернет — iCloud Apple: усе зашифровано, Apple бачить лише випадкові номери скриньок. Друзі бачать ім’я улюбленця, його вигляд і настрій.",
+    endLabel: "Безкоштовно", endTitle: "Пухлик безкоштовний. Назавжди.",
+    e1h: "Встановити", e1p: "Завантаж Fluff-and-Scruff.dmg і відкрий Пухлика — він сам запропонує переїхати в «Програми». Оновлення Пухлик теж пропонує сам.",
+    e2h: "Подякувати", e2p: "Без платної версії й підписок. Якщо Пухлик тобі допомагає — пригости його насіннячком: банка monobank приймає будь-яку картку, Apple Pay і Google Pay.", jar: "Пригостити Пухлика 🌻",
+    e3h: "Щось не так?", e3p: "Напиши нам — або натисни «Повідомити про проблему» в налаштуваннях Пухлика.",
+    orBrew: "або одним рядком у Терміналі, через Homebrew:", orBrewShort: "Або через Homebrew:",
+    copy: "Копіювати", copied: "Скопійовано", made: "зроблено в Україні", releases: "Усі версії на GitHub",
+    closedLabel: "Закритий острів", closedTitle: "Навіть закритий, острів показує головне",
+    closedText: "Біля вирізу живе Пухлик, а поруч з’являється те, що відбувається зараз. Відкривати нічого не треба.",
+    k1h: "Грає музика", k1p: "Обкладинка й еквалайзер у кольорі пісні.",
+    k2h: "Повітряна тривога", k2p: "Острів пульсує червоним, Пухлик ховається під ковдру. На відбій — зелений.",
+    k3h: "Claude працює", k3p: "Скільки агентів зайнято і як довго. Закінчать — острів підморгне.",
+    k4h: "Claude чекає на тебе", k4p: "Жовтим, коли агенту потрібна твоя відповідь.",
+    k5h: "Pomodoro", k5p: "Скільки лишилося до перерви, видно краєм ока.",
+    k6h: "Тиша", k6p: "Коли нічого не відбувається, біля вирізу лише Пухлик.",
+    extrasLabel: "Для Мака", extrasTitle: "Дрібниці, яких бракує в macOS", extrasText: "Кожну можна ввімкнути або вимкнути в налаштуваннях Пухлика.",
+    x1h: "Текст з екрана", x1p: "Виділи будь-що на екрані — картинку, відео, скан — і текст з нього одразу в буфері.",
+    x2h: "Скриншоти без затримки", x2p: "Скриншот потрапляє в буфер одразу, без п’ятисекундного прев’ю в кутку, і зберігається в історії.",
+    x3h: "Клік по Доку згортає", x3p: "Як у Windows: клікни по іконці програми, в якій працюєш, — вона згорнеться або сховається. Ще клік — повернеться.",
+    x4h: "⌘Tab з вікнами", x4p: "Перемикач показує кожне вікно з картинкою, з усіх робочих столів і згорнуті. А при наведенні на іконку в Доці — вікна цієї програми.",
+    x5h: "Командний рядок", x5p: "Програми, пошук, калькулятор і курси валют в одному полі.", space: "Пробіл",
+    x6h: "Піпетка і правка картинок", x6p: "Колір з будь-якого місця екрана — в HEX у буфер. Картинку з буфера можна обрізати й підписати.",
+    x7h: "Вибір браузера для посилань", x7p: "Посилання з Telegram чи Slack — у потрібний браузер або профіль Chrome: «Особистий», «Робочий».",
+    x8h: "Вирізати й вставити файли", x8p: "⌘X і ⌘V у Finder переносять файли, як у Windows.",
+    x9h: "⌘Q тільки утриманням", x9p: "Програма не закриється від випадкового натискання.",
+    x10h: "Сніпети", x10p: "Короткі скорочення розгортаються в повний текст, поки друкуєш: адреса, реквізити, шаблон листа.",
+    x11h: "Видалення програм начисто", x11p: "Разом із налаштуваннями, кешем і рештками в Бібліотеці.",
+    x12h: "Яскравість і Bluetooth", x12p: "Клавіші яскравості керують зовнішнім монітором під мишкою. Bluetooth вимикається, поки Мак спить, а «Музика» не запускається сама."
+  },
+  en: {
+    app: "Fluff & Scruff",
+    lede: "An island at your Mac’s notch, and Fluff lives on it. Move the mouse to the notch for music, a timer, your calendar, a vault for cards and documents, air-raid alerts and power schedules.",
+    download: "Download for Mac", free: "Free", signed: "Signed by Apple",
+    islandLabel: "The island", islandTitle: "What you need, right in the notch above your desktop",
+    tabHome: "Home", tabMusic: "Music", tabTime: "Time", tabRates: "NBU rates",
+    allLabel: "What it does", allTitle: "A small island with a lot on it",
+    c1l: "Home", c1h: "Blocks you arrange yourself", c1p: "Fifteen blocks in four sizes, from a clock to your battery level.",
+    c2l: "Sound", c2h: "A player and volume for each app", c2p: "Spotify and Music, lyrics, separate volume for Zoom, your browser or a game.",
+    c3l: "Time", c3h: "Timer, Pomodoro, meetings", c3p: "A ruler timer, your next meeting from Google, Outlook or iCloud calendars, world clocks.",
+    c4l: "Files", c4h: "Clipboard, shelf, notes", c4p: "Clipboard history, a shelf to drop files on for later, and quick notes.",
+    c5l: "Mac", c5h: "⌘Tab with windows and quick actions", c5p: "A switcher with windows from every desktop, devices, power, keep-awake in one click.",
+    c6l: "AI agents", c6h: "Claude and Codex in sight", c6p: "The island lights up when an agent finishes or is waiting for you.",
+    c7l: "Vault", c7h: "Cards, bank details, documents", c7p: "Utility accounts, emails, addresses, notes and files, with folders, search and your fingerprint.",
+    c8l: "Wardrobe", c8h: "Things for fluffies", c8p: "Fluffies come from quests, days with Fluff, meals and levels. Spend them on 35 things, from glasses to a jetpack.",
+    c9l: "Holidays", c9h: "Holidays and secrets", c9p: "On New Year, Valentine’s Day, Independence Day and Halloween Fluff dresses up by himself. And there’s a secret look — find it.",
+    n1: "in love", n2: "laughing", n3: "surprised", n4: "posing for a screenshot", n5: "Friday dance", n6: "sneezing", n7: "cheering Claude", n8: "proud",
+    vaultLabel: "Vault", vaultTitle: "Cards, bank details and keys — at hand, under lock",
+    v1h: "Opens with your fingerprint", v1p: "Touch ID or your Mac’s password. The vault locks itself after five minutes or when the island closes.",
+    v2h: "Copy in one click", v2p: "A card number, an IBAN, an account number — without spaces or extras. Copies stay out of the clipboard history.",
+    v3h: "Files are encrypted", v3p: "Keys, certificates and scans under AES-256, only on this Mac. Drag a file onto the island and move the original to the Trash.",
+    v4h: "Invisible in screenshots", v4p: "The vault never shows up in screenshots or screen sharing. CVV and PIN appear only after your fingerprint and are never copied.",
+    fluffLabel: "Fluff", fluffTitle: "Fluff has a life of his own",
+    fluffText: "He eats, sleeps, hides under a blanket during an alert, listens to music with you and grows: 51 levels, 18 emotions and a wardrobe you buy with fluffies.",
+    m1: "happy", m2: "eating", m3: "listening", m4: "keeping the Mac awake", m5: "hiding from an alert", m6: "the Mac is hot", m7: "in focus", m8: "asleep",
+    l1: "king", l2: "wizard", l3: "surfer", l4: "panda", l5: "cyber Fluff", l6: "Santa", l7: "unicorn", l8: "dragon",
+    sk: "Don't let Fluff go Scruff 🍺 18+",
+    p1: "playing Mortal Kombat", p2: "keepy-uppy in FIFA", p3: "Scruff fights too", p4: "Scruff for the team", p5: "Foamy Scruff", p6: "Beer King", p7: "Orderly", p8: "Dusty",
+    frLabel: "New", frTitle: "Fluff knows you and makes friends with other Fluffs",
+    f1h: "Fluff friends", f1p: "On one Wi-Fi network Fluffs find each other by themselves; with a Mac anywhere else they make friends by a code through iCloud. Hearts, phrases, your own messages and visits to the island, all encrypted.",
+    fch: "Chat with friends", fcp: "The whole conversation in its own window: messages, phrases, hearts and visits. The chat is kept only on your Mac.",
+    f2h: "Knows your day", f2p: "Notices when you're early, staying late or in Xcode for the third day in a row. No AI at all: the diary stays on your Mac.",
+    f3h: "Reacts to apps", f3p: "Games, calls, messengers, code: Fluff and Scruff have a line for everything. And on Sunday evening, a summary of the week.",
+    f4h: "Scruff 18+", f4p: "11 looks for achievements, the Beer Rain mini-game, Mortal Kombat and FIFA. Fluff goes Scruff when you live like one: a messy Desktop, nights at the Mac, weeks without a restart.",
+    uaLabel: "Ukraine", uaTitle: "Made in Ukraine, for Ukraine",
+    u1h: "Air-raid alerts", u1p: "The island glows red when there is an alert in your region and green when it ends.",
+    u2h: "Power outage schedules", u2p: "When the power goes out and comes back at your address, in Kyiv, Dnipro, Odesa and other cities.",
+    u3h: "NBU exchange rates", u3p: "Any currency on any day since 1996, the change in a day and the month as a chart.",
+    u4h: "Sole-proprietor taxes", u4p: "Fluff reminds you about the single tax, military levy and social contribution five days before the deadline.",
+    privLabel: "Privacy", privTitle: "Yours stays on your Mac",
+    privText: "The pet, notes, clipboard and settings are kept only on this Mac. The vault lives in the Keychain without iCloud, and its files are encrypted. No sign-up, no statistics, no ads. Fluff goes online only for this:",
+    h1h: "Updates", h1p: "GitHub: whether a new version is out. Nothing about you is sent.",
+    h2h: "Alerts", h2p: "siren.pp.ua and ubilling.net.ua: the list of alerts. Your region stays on your Mac.",
+    h3h: "Power", h3p: "YASNO gets the street and house you entered, to send the schedule.",
+    h4h: "Lyrics and covers", h4p: "lrclib.net and iTunes get the song title and artist.",
+    h5h: "Exchange rates", h5p: "bank.gov.ua: the official NBU rate.", h6h: "Friends", h6p: "Your Wi-Fi network directly, and Apple’s iCloud over the internet: everything is encrypted, and Apple sees only random mailbox numbers. Friends see your pet’s name, look and mood.",
+    endLabel: "Free", endTitle: "Fluff is free. For good.",
+    e1h: "Install", e1p: "Download Fluff-and-Scruff.dmg and open Fluff: he offers to move into Applications himself, and later offers updates too.",
+    e2h: "Say thanks", e2p: "No paid version, no subscriptions. If Fluff helps you, treat him to some seeds: the monobank jar takes any card, Apple Pay and Google Pay.", jar: "Treat Fluff 🌻",
+    e3h: "Something wrong?", e3p: "Write to us, or click “Report a Problem” in Fluff’s settings.",
+    orBrew: "or in one line in Terminal, with Homebrew:", orBrewShort: "Or with Homebrew:",
+    copy: "Copy", copied: "Copied", made: "made in Ukraine", releases: "All versions on GitHub",
+    closedLabel: "The closed island", closedTitle: "Even closed, the island shows what matters",
+    closedText: "Fluff lives by the notch, and whatever is going on right now appears next to him. No need to open anything.",
+    k1h: "Music playing", k1p: "The cover and an equalizer in the song’s colour.",
+    k2h: "Air-raid alert", k2p: "The island pulses red and Fluff hides under a blanket. Green when it’s over.",
+    k3h: "Claude at work", k3p: "How many agents are busy and for how long. When they finish, the island winks.",
+    k4h: "Claude is waiting", k4p: "In yellow, when an agent needs your answer.",
+    k5h: "Pomodoro", k5p: "Time left until the break, at a glance.",
+    k6h: "Quiet", k6p: "When nothing is going on, it’s just Fluff by the notch.",
+    extrasLabel: "For your Mac", extrasTitle: "Small things macOS is missing", extrasText: "Each one can be turned on or off in Fluff’s settings.",
+    x1h: "Text from the screen", x1p: "Select anything on screen — a picture, a video, a scan — and its text is on your clipboard.",
+    x2h: "Instant screenshots", x2p: "Screenshots go straight to the clipboard, without the five-second preview in the corner, and stay in the history.",
+    x3h: "Click the Dock to minimize", x3p: "Like Windows: click the icon of the app you’re in and it minimizes or hides. Click again to bring it back.",
+    x4h: "⌘Tab with windows", x4p: "The switcher shows every window with a picture, from every desktop, minimized ones too. Hover a Dock icon to see that app’s windows.",
+    x5h: "Command bar", x5p: "Apps, search, a calculator and exchange rates in one field.", space: "Space",
+    x6h: "Color picker and image edits", x6p: "Any color on screen goes to the clipboard as HEX. Crop and annotate the image on your clipboard.",
+    x7h: "Pick a browser for links", x7p: "Links from Telegram or Slack open in the browser or Chrome profile you want: “Personal”, “Work”.",
+    x8h: "Cut and paste files", x8p: "⌘X and ⌘V in Finder move files, like on Windows.",
+    x9h: "Hold ⌘Q to quit", x9p: "No more closing an app by accident.",
+    x10h: "Snippets", x10p: "Short abbreviations expand into full text as you type: an address, bank details, an email template.",
+    x11h: "Uninstall apps cleanly", x11p: "Along with their settings, caches and leftovers in Library.",
+    x12h: "Brightness and Bluetooth", x12p: "Brightness keys control the external display under the mouse. Bluetooth turns off while the Mac sleeps, and Music no longer starts on its own."
+  }
+};
+
+const sections = [
+  { id: "home", uk: "Головна", en: "Home", tabs: [
+    { id: "home", uk: ["Головна", "Головна з блоків", "Відлік до відключення світла, заряд навушників і мишки, годинник, тривоги, музика — збери головну сам. Кожен блок буває маленьким, широким, високим або великим."],
+      en: ["Home", "Home, built from blocks", "A countdown to the next power cut, your headphones’ and mouse’s batteries, a clock, air alerts, music: arrange Home yourself. Every block comes small, wide, tall or large."] } ] },
+  { id: "fluff", uk: "Пухлик", en: "Fluff", tabs: [
+    { id: "pet", uk: ["Турбота", "Турбота про Пухлика", "Нагодуй, погладь, пограй або відправ Пухлика на квест: 25 хвилин фокусу без відволікань."], en: ["Care", "Taking care of Fluff", "Feed him, pet him, play, or send Fluff on a quest: 25 minutes of focus without distractions."] },
+    { id: "wardrobe", uk: ["Гардероб", "Гардероб за пушинки", "Пушинки дають за фокус-квести, дні з Пухликом, їжу й нові рівні. Витрачай їх на шапки, окуляри, вбрання й речі в лапках — і приміряй перед покупкою."], en: ["Wardrobe", "A wardrobe for fluffies", "Fluffies come from focus quests, days with Fluff, meals and new levels. Spend them on hats, glasses, outfits and things to hold, and try them on before you buy."] },
+    { id: "emotions", uk: ["Емоції", "Вісімнадцять емоцій", "Пухлик дивується, сміється, танцює в п’ятницю й позує, коли робиш скриншот. Під кожною емоцією написано, як її викликати."], en: ["Emotions", "Eighteen emotions", "Fluff gets surprised, laughs, dances on Fridays and poses when you take a screenshot. Each emotion says how to make it happen."] },
+    { id: "levels", uk: ["Рівні", "51 рівень", "Кожен рівень відкриває новий образ: за фокус, музику, ігри, покупки й емоції. А один рівень — секретний."], en: ["Levels", "51 levels", "Each level unlocks a new look: for focus, music, games, shopping and emotions. And one level is a secret."] },
+    { id: "games", uk: ["Ігри", "Шість міні-ігор", "Ловити смаколики, знайти пару, стрибки, реакція і змійка — прямо в острові. А в Бухлика своя: «Пивний дощ». Рекорди піднімають настрій."], en: ["Games", "Six mini games", "Catch the treats, find the pair, jumps, reaction and snake, right in the island. And Scruff has his own: Beer Rain. Records cheer him up."] },
+    { id: "friends", uk: ["Друзі", "Пухлики-друзі", "Пухлики дружать в одній Wi-Fi мережі або за кодом через iCloud: бачать одне одного, шлють сердечка, фрази й свої повідомлення та ходять у гості."], en: ["Friends", "Fluff friends", "Fluffs become friends on one Wi-Fi network or by a code through iCloud: they see each other, send hearts, phrases and messages, and visit."] } ] },
+  { id: "sound", uk: "Звук", en: "Sound", tabs: [
+    { id: "music", uk: ["Музика", "Музика без перемикання вікон", "Що грає в Spotify чи Музиці, перемотка, гучність, вихід звуку і текст пісні, що біжить разом із треком."], en: ["Music", "Music without switching windows", "What’s playing in Spotify or Music, seeking, volume, audio output and lyrics that scroll with the song."] },
+    { id: "sound", uk: ["Гучність", "Гучність кожної програми", "Притиш браузер, залиш голосніше Zoom. Вихід, мікрофон і системні звуки — тут же."], en: ["Volume", "Volume for each app", "Turn the browser down and keep Zoom louder. Output, microphone and system sounds are here too."] } ] },
+  { id: "time", uk: "Час", en: "Time", tabs: [
+    { id: "timer", uk: ["Таймер", "Таймер-лінійка", "Протягни до потрібної хвилини і натисни «Старт». Є Pomodoro і секундомір."], en: ["Timer", "A ruler timer", "Drag to the minute you want and press Start. There’s Pomodoro and a stopwatch."] },
+    { id: "clock", uk: ["Події", "Зустрічі й відліки", "Найближча зустріч з календарів Google, Outlook чи iCloud з кнопкою «Увійти», і відліки до важливих дат."], en: ["Events", "Meetings and countdowns", "Your next meeting from Google, Outlook or iCloud calendars with a Join button, and countdowns to big dates."] },
+    { id: "world", uk: ["Годинник світу", "Час в інших містах", "Міста, де живуть колеги й рідні, з різницею в годинах."], en: ["World clock", "Time in other cities", "The cities your colleagues and family live in, with the time difference."] } ] },
+  { id: "files", uk: "Файли", en: "Files", tabs: [
+    { id: "clipboard", uk: ["Буфер", "Історія буфера обміну", "Текст, посилання, картинки й скриншоти — усе, що копіював. Паролі Пухлик не запам’ятовує."], en: ["Clipboard", "Clipboard history", "Text, links, images and screenshots: everything you copied. Fluff never keeps passwords."] },
+    { id: "shelf", uk: ["Полиця", "Полиця для файлів", "Перетягни файли на острів — Пухлик потримає їх, поки не знадобляться."], en: ["Shelf", "A shelf for files", "Drag files onto the island and Fluff holds them until you need them."] },
+    { id: "notes", uk: ["Нотатки", "Швидкі нотатки", "Записав — і закрив. Нотатки зберігаються самі."], en: ["Notes", "Quick notes", "Write it down and close it. Notes save themselves."] },
+    { id: "notifications", uk: ["Сповіщення", "Пропущені сповіщення", "Банери, які ти не встиг прочитати. Лише в пам’яті: коли Мак блокується, список стирається."], en: ["Notifications", "Missed notifications", "Banners you didn’t get to read. Kept only in memory and cleared when the Mac locks."] } ] },
+  { id: "vault", uk: "Сейф", en: "Vault", tabs: [
+    { id: "vault-cards", uk: ["Картки", "Картки під замком", "Номер видно лише останніми цифрами. Копіюй номер або все одразу — термін і ім’я, але ніколи CVV і PIN."], en: ["Cards", "Cards under lock", "Only the last digits show. Copy the number or everything at once — the date and name, but never the CVV or PIN."] },
+    { id: "vault-bank", uk: ["Реквізити", "Реквізити для оплати", "IBAN, отримувач, ЄДРПОУ й банк. IBAN копіюється без пробілів, як того хоче банківська програма."], en: ["Bank details", "Bank details for payments", "IBAN, recipient, tax ID and bank. The IBAN is copied without spaces, the way banking apps want it."] },
+    { id: "vault-utilities", uk: ["Комуналка", "Комунальні рахунки", "Особові рахунки, розкладені по теках за містами. Скопіюй рахунок — і встав у застосунок банку."], en: ["Utilities", "Utility accounts", "Account numbers sorted into folders by city. Copy the account and paste it into your banking app."] },
+    { id: "vault-files", uk: ["Файли", "Зашифровані файли", "Ключі, сертифікати й скани — під AES-256 і лише на цьому Маку. Переглянь просто в острові або витягни мишкою в Finder."], en: ["Files", "Encrypted files", "Keys, certificates and scans under AES-256, only on this Mac. Preview them right in the island or drag them out to Finder."] } ] },
+  { id: "mac", uk: "Мак", en: "Mac", tabs: [
+    { id: "mac", uk: ["Монітор", "Стан Мака", "Процесор, відеокарта, пам’ять, мережа, батарея і вільне місце."], en: ["Monitor", "Your Mac’s state", "CPU, GPU, memory, network, battery and free space."] },
+    { id: "power", uk: ["Живлення", "Батарея й енергія", "Заряд, графік за шість годин і програми, які найбільше їдять батарею."], en: ["Power", "Battery and energy", "Charge, the last six hours as a chart and the apps that drain the battery most."] },
+    { id: "actions", uk: ["Дії", "Швидкі дії", "Не спати, мікрофон, темна тема, Wi‑Fi, сховати значки, приховані файли, очистити кошик — в один клік або гарячою клавішею."], en: ["Actions", "Quick actions", "Keep awake, microphone, dark mode, Wi‑Fi, hide desktop icons, hidden files, empty the Trash: one click or a shortcut."] },
+    { id: "devices", uk: ["Пристрої", "Заряд пристроїв", "AirPods з футляром, клавіатура, мишка й геймпад — і що з них підключено."], en: ["Devices", "Device batteries", "AirPods and their case, keyboard, mouse and gamepad, and which are connected."] },
+    { id: "watch", uk: ["Стеження", "Стеження за екраном", "Виділи шматок екрана — Пухлик скаже, коли там щось зміниться чи закінчиться: білд, завантаження, рендер."], en: ["Watch", "Watching the screen", "Select part of the screen and Fluff tells you when something there changes or finishes: a build, a download, a render."] } ] },
+  { id: "ai", uk: "ШІ-агенти", en: "AI agents", tabs: [
+    { id: "claude", uk: ["Claude", "Claude Code на виду", "Хто з агентів працює, хто чекає на тебе, скільки коштує день за цінами API і як заповнене п’ятигодинне вікно."], en: ["Claude", "Claude Code in sight", "Which agents are working and which are waiting for you, what the day costs at API prices and how full the 5-hour window is."] } ] },
+  { id: "ua", uk: "Україна", en: "Ukraine", tabs: [
+    { id: "light", uk: ["Світло", "Графік відключень", "Коли зникне й повернеться світло за твоєю групою чи адресою — на сьогодні й завтра."], en: ["Power", "Outage schedule", "When the power goes out and comes back for your group or address, today and tomorrow."] },
+    { id: "alerts", uk: ["Тривоги", "Повітряні тривоги", "Стан у твоєму місті і скільки областей зараз під тривогою."], en: ["Alerts", "Air-raid alerts", "The state in your city and how many regions are on alert right now."] },
+    { id: "rates", uk: ["Курс НБУ", "Курс НБУ на будь-який день", "Обери валюту й дату — від 1996 року до завтра. Зміна за день і графік за останній місяць."], en: ["NBU rates", "NBU rates for any day", "Pick a currency and a date, from 1996 to tomorrow. The change in a day and a chart of the last month."] },
+    { id: "tax", uk: ["Податки", "Податки ФОП", "Строки єдиного податку, військового збору й ЄСВ для твоєї групи."], en: ["Taxes", "Sole-proprietor taxes", "Deadlines for the single tax, military levy and social contribution for your group."] } ] },
+];
+
+let lang = "uk";
+let section = sections[0];
+let tab = section.tabs[0];
+const loaded = new Set();
+
+/* Load every picture of the current language once, so switching tabs is instant. */
+function preload() {
+  for (const s of sections) for (const t of s.tabs) {
+    const src = `img/tabs/${t.id}-${lang}.jpg`;
+    if (loaded.has(src)) continue;
+    loaded.add(src);
+    const img = new Image();
+    img.src = src;
+    img.decode?.().catch(() => {});
+  }
+}
+
+function renderTabs() {
+  const bar = document.getElementById("sections");
+  bar.replaceChildren(...sections.map(s => {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "tab"); b.textContent = s[lang];
+    b.setAttribute("aria-selected", String(s === section));
+    b.addEventListener("click", () => { section = s; tab = s.tabs[0]; renderTabs(); });
+    return b;
+  }));
+  const sub = document.getElementById("subtabs");
+  sub.hidden = section.tabs.length < 2;
+  sub.replaceChildren(...section.tabs.map(t => {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "tab"); b.textContent = t[lang][0];
+    b.setAttribute("aria-selected", String(t === tab));
+    b.addEventListener("click", () => { tab = t; renderTabs(); });
+    return b;
+  }));
+  const [, title, body] = tab[lang];
+  const img = document.getElementById("showImg");
+  img.src = `img/tabs/${tab.id}-${lang}.jpg`;
+  img.alt = title;
+  document.getElementById("showTitle").textContent = title;
+  document.getElementById("showText").textContent = body;
+}
+
+function setLang(next) {
+  lang = next;
+  document.documentElement.lang = next;
+  document.title = text[next].app;
+  document.querySelectorAll("[data-t]").forEach(el => { const v = text[next][el.dataset.t]; if (v) el.textContent = v; });
+  document.querySelectorAll("[data-shot]").forEach(img => { img.src = `img/tabs/${img.dataset.shot}-${next}.jpg`; });
+  document.querySelectorAll("[data-closed]").forEach(img => { img.src = `img/closed/closed-${img.dataset.closed}-${next}.jpg`; });
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === next)));
+  renderTabs();
+  preload();
+}
+
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  setLang(b.dataset.lang);
+  history.replaceState(null, "", "#" + b.dataset.lang);
+}));
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  const source = document.getElementById(button.dataset.copy);
+  try {
+    await navigator.clipboard.writeText(source.textContent);
+    button.textContent = text[lang].copied;
+    setTimeout(() => { button.textContent = text[lang].copy; }, 1500);
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(source);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+  }
+}));
+
+const fromHash = location.hash.replace("#", "");
+const fromBrowser = (navigator.language || "").toLowerCase().startsWith("uk") ? "uk" : "en";
+setLang(fromHash === "en" || fromHash === "uk" ? fromHash : fromBrowser);
+window.addEventListener("hashchange", () => {
+  const next = location.hash.replace("#", "");
+  if (next === "en" || next === "uk") setLang(next);
+});
+</script>
+</body>
+</html>
