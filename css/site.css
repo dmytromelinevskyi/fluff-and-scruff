@@ -82,12 +82,8 @@ html.scruff .who [aria-pressed='true'] { color: var(--hot); }
 .lang { font-size: 13px; margin-left: 10px; }
 .get { background: var(--hot); color: var(--hot-ink); font-size: 14px; font-weight: 700; text-decoration: none; padding: 10px 18px; border-radius: 15px; transition: filter 0.2s; }
 .get:hover { filter: brightness(1.08); }
-/* What he says pours from under him, as in the app. */
-.say { position: absolute; left: 0; top: 70px; max-width: min(340px, 86vw); width: max-content; white-space: normal; background: #000; border-radius: 19px; padding: 10px 18px 12px; box-shadow: 0 0 0 1px var(--line), 0 14px 36px rgba(0, 0, 0, 0.4); min-width: 110px; transform-origin: 44px -14px; transform: scale(0.2, 0); opacity: 0; visibility: hidden; transition: transform 0.3s var(--ease), opacity 0.15s 0.15s, visibility 0s 0.3s; }
-.say::before { content: ''; position: absolute; left: 26px; top: -13px; width: 36px; height: 14px; background: #000; clip-path: path('M0 0H36C28 0 25 3 25 7S28 14 36 14H0C8 14 11 11 11 7S8 0 0 0Z'); }
-.say.on { transform: none; opacity: 1; visibility: visible; transition: transform 0.75s var(--spring), opacity 0.1s, visibility 0s; }
-.say small, .drop small { display: block; color: var(--muted); font-weight: 600; font-size: 12px; line-height: 1.3; }
-.say p { font-weight: 600; font-size: 15px; line-height: 1.35; }
+/* What he says pours from under him: the same drop as on the Mac (js/drop.js), bigger, with a hairline for the dark page. */
+.nest .say { --u: 1.15px; top: 58px; }
 
 /* ---- Words ---- */
 .kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
@@ -170,7 +166,7 @@ html.scruff .sober { display: none; }
 .deck { height: 14px; margin: 3px -5.5% 0; border-radius: 3px 3px 16px 16px / 3px 3px 12px 12px; background: linear-gradient(oklch(56% 0.008 170), oklch(30% 0.008 170) 45%, oklch(20% 0.008 170)); position: relative; }
 .deck::before { content: ''; position: absolute; left: 50%; top: 0; width: 15%; height: 6px; translate: -50% 0; border-radius: 0 0 8px 8px; background: oklch(26% 0.008 170); }
 .screen { position: relative; overflow: hidden; border-radius: 1.8% / 2.8%; aspect-ratio: 930 / 573; container-type: inline-size; background: #20304a; user-select: none; -webkit-user-select: none; }
-.cam { --u: calc(100cqw / 930); position: absolute; inset: 0; transform-origin: 0 0; transition: transform 1s var(--ease); font-family: -apple-system, 'SF Pro Text', var(--text); background: linear-gradient(var(--s1), var(--s2) 40%, var(--s3) 72%, var(--s4) 88%); transition: transform 1s var(--ease), --s1 1.6s, --s2 1.6s, --s3 1.6s, --s4 1.6s; }
+.cam { --u: calc(100cqw / 930); position: absolute; inset: 0; transform-origin: 0 0; transition: transform 1s var(--ease); font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(var(--s1), var(--s2) 40%, var(--s3) 72%, var(--s4) 88%); transition: transform 1s var(--ease), --s1 1.6s, --s2 1.6s, --s3 1.6s, --s4 1.6s; }
 .cam[data-sky='morning'] { --s1: #5f8fb8; --s2: #93b6c8; --s3: #efcdb2; --s4: #f7ba8c; }
 .cam[data-sky='day'] { --s1: #3a78ac; --s2: #69a2c6; --s3: #a9cdd4; --s4: #e4dfc2; }
 .cam[data-sky='dusk'] { --s1: #23365c; --s2: #5c5683; --s3: #c97f86; --s4: #f5a36f; }
@@ -215,7 +211,7 @@ html.scruff .sober { display: none; }
 .keys { position: absolute; left: 50%; bottom: calc(44 * var(--u)); translate: -50% 0; display: flex; gap: calc(7 * var(--u)); opacity: 0; transition: opacity 0.2s; }
 .keys.on { opacity: 1; }
 .dockbar.on ~ .keys { bottom: calc(88 * var(--u)); }
-.keys kbd { font: 600 calc(19 * var(--u)) / 1 -apple-system, system-ui; display: grid; place-items: center; min-width: calc(46 * var(--u)); height: calc(46 * var(--u)); border-radius: calc(11 * var(--u)); color: #f4f2ea; background: rgba(12, 15, 18, 0.86); border-bottom: calc(3 * var(--u)) solid #000; animation: press 0.35s var(--ease); }
+.keys kbd { font: 600 calc(19 * var(--u)) / 1 system-ui, -apple-system; display: grid; place-items: center; min-width: calc(46 * var(--u)); height: calc(46 * var(--u)); border-radius: calc(11 * var(--u)); color: #f4f2ea; background: rgba(12, 15, 18, 0.86); border-bottom: calc(3 * var(--u)) solid #000; animation: press 0.35s var(--ease); }
 @keyframes press { 0% { transform: translateY(calc(-9 * var(--u))); } 60% { transform: translateY(calc(2 * var(--u))); } }
 .island { position: absolute; top: 0; left: 50%; translate: -50% 0; width: calc(var(--iw, 281) * var(--u)); height: calc(32 * var(--u)); border-radius: 0 0 calc(12 * var(--u)) calc(12 * var(--u)); background: #000; overflow: hidden; transition: width 0.7s var(--spring), height 0.7s var(--spring), border-radius 0.4s; cursor: pointer; z-index: 2; }
 .island.is-open { width: calc(846 * var(--u)); height: calc(342 * var(--u)); border-radius: 0 0 calc(28 * var(--u)) calc(28 * var(--u)); }
@@ -263,24 +259,15 @@ html.scruff .sober { display: none; }
 .thing u { width: calc(14 * var(--u)); aspect-ratio: 1; border-radius: 50%; background: #2f7de1; }
 .thing s { width: calc(20 * var(--u)); aspect-ratio: 1; border-radius: calc(6 * var(--u)); background: #8cdbc7; }
 .thing em { width: calc(150 * var(--u)); height: calc(94 * var(--u)); margin: calc(-3 * var(--u)) calc(-8 * var(--u)); border-radius: calc(6 * var(--u)); background: linear-gradient(#262049, #5a3a7a 45%, #c96a78 80%, #eda06e); }
-/* The drop: js/drop.js draws it, as the app does. */
-.drop { position: absolute; left: 0; top: 0; width: calc(930 * var(--u)); height: calc(573 * var(--u)); z-index: 1; pointer-events: none; visibility: hidden; color: #fff; }
+/* The drop: js/drop.js draws it, as the app does. Its top is the island's edge. */
+.drop { position: absolute; left: 0; top: calc(32 * var(--u)); width: 0; height: 0; z-index: 1; pointer-events: none; visibility: hidden; color: #fff; font-family: system-ui, -apple-system, sans-serif; white-space: normal; }
 .drop.on { visibility: visible; }
-.drop > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.drop .near { stop-color: var(--tint); stop-opacity: 0.2; }
-.drop .half { stop-color: var(--tint); stop-opacity: 0.06; }
-.drop .none { stop-color: var(--tint); stop-opacity: 0; }
-.drop.alarm .near { stop-opacity: 0.75; }
-.drop.alarm .half { stop-opacity: 0.3; }
-.halo path { fill: none; stroke: var(--tint); animation: siren 0.55s ease-in-out infinite alternate; }
-.halo .thin { stroke-width: 3; filter: blur(1px); }
-.halo .mid { stroke-width: 8; stroke-opacity: 0.8; filter: blur(4px); }
-.halo .wide { stroke-width: 14; stroke-opacity: 0.5; filter: blur(8px); }
-.drop:not(.alarm) .halo { display: none; }
-@keyframes siren { from { opacity: 0.5; } }
-.drop .words { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: calc(12 * var(--u)); width: max-content; max-width: calc(380 * var(--u)); padding: calc(11 * var(--u)) calc(16 * var(--u)); }
-.drop small { display: block; font-size: calc(11.5 * var(--u)); font-weight: 500; line-height: 1.25; color: #9a9d9b; }
-.drop p { margin-top: calc(2 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 600; line-height: 1.26; }
+.drop canvas { position: absolute; max-width: none; }
+.drop .words { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: calc(12 * var(--u)); width: max-content; max-width: calc(392 * var(--u)); padding: calc(11 * var(--u)) calc(16 * var(--u)); }
+.drop small { display: block; font-size: calc(11.5 * var(--u)); font-weight: 500; line-height: 1.25; color: rgb(255 255 255 / 0.62); }
+.drop p { margin-top: calc(2 * var(--u)); font-size: calc(13.7 * var(--u)); font-weight: 600; line-height: 1.24; }
+/* The system spaces small letters out, and the camera makes them big again. */
+.mac .drop .words { letter-spacing: -0.018em; }
 .drop .warn { flex: none; width: calc(24 * var(--u)); }
 .drop .bubble { flex: none; width: calc(20 * var(--u)); }
 .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5; }
@@ -488,8 +475,6 @@ html.scruff:lang(en) .wordmark { --wide: 3.23; }
   /* The list right below says the same. */
   .closer figcaption { display: none; }
   .lang { margin-left: 0; }
-  .say { left: 8px; transform-origin: 28px -14px; }
-  .say::before { left: 8px; }
   .where { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .field { height: 240px; margin-inline: -20px; border-radius: 0; }
   .field .banner { font-size: 20px; }

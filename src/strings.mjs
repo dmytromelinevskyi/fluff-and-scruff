@@ -30,9 +30,7 @@ export const uk = {
     { id: 'who', time: '17:30', name: 'Перекус', title: [['Нагодуй.'], ['Бо образиться.', 'hot']],
       lead: 'Пухлик живе за твоїм розкладом: снідає, працює й лягає спати разом із тобою. Годуй його, гладь, грай, а за зароблені пушинки купуй шапки.', tags: ['50 образів і один секретний', 'Гардероб', 'Рівні й ачівки'] },
     { id: 'games', time: '20:30', name: 'Вечір', title: [['Вісім ігор.'], ['Робота почекає.', 'hot']],
-      lead: 'Стрибки, змійка, політ між трубами: усе прямо в острові, без вкладок і встановлень. Пухлик друга заходить у гості й кличе на «Чотири в ряд», а рекорди видно в спільному рейтингу.', tags: ['«Чотири в ряд» із другом', 'Рейтинг друзів', 'Чат і групи'] },
-    { id: 'strike', time: '22:00', name: 'Гра', title: [['Пилосос напав.'], ['Є вогнемет.', 'hot']],
-      lead: '«Пухлодесант» це аркада на весь екран: ями, танки, боси й шість видів зброї. Грай сам або вдвох із другом, кожен на своєму Маку.', tags: ['Удвох із другом', 'Боси', 'Рекорди друзів'] },
+      lead: 'Стрибки, змійка, політ між трубами: усе прямо в острові. Пухлик друга заходить у гості й кличе на «Чотири в ряд». А на фінал «Пухлодесант» на весь екран: ями, танки, боси й вогнемет.', tags: ['«Пухлодесант» удвох із другом', 'Шість видів зброї', 'Рейтинг друзів', 'Чат і групи'] },
   ],
   scruff: {
     time: '03:00', name: 'Обережно, 18+', title: [['Довів Пухлика?'], ['Тепер він п’є.', 'hot']],
@@ -141,9 +139,7 @@ export const en = {
     { id: 'who', time: '17:30', name: 'Snack', title: [['Feed him.'], ['Or he’ll sulk.', 'hot']],
       lead: 'Fluff keeps your hours: he has breakfast, works and goes to bed when you do. Feed him, pet him, play with him, and spend the fluffies you earn on hats.', tags: ['50 looks and a secret one', 'Wardrobe', 'Levels and achievements'] },
     { id: 'games', time: '20:30', name: 'Evening', title: [['Eight games.'], ['Work can wait.', 'hot']],
-      lead: 'Jumps, snake, a flight between the pipes: all right in the island, no tabs, nothing to install. A friend’s Fluff comes to visit and calls you to Four in a Row, and the records go to a shared leaderboard.', tags: ['Four in a Row with a friend', 'Leaderboard', 'Chat and groups'] },
-    { id: 'strike', time: '22:00', name: 'Game', title: [['Vacuums attack.'], ['He has fire.', 'hot']],
-      lead: 'Fluff Strike is an arcade game on the whole screen: pits, tanks, bosses and six kinds of guns. Play alone or with a friend, each on your own Mac.', tags: ['Two players', 'Bosses', 'Friends’ records'] },
+      lead: 'Jumps, snake, a flight between pipes: all right in the island. A friend’s pet drops by and calls you to Four in a Row. And for the finale, Fluff Strike takes the whole screen: pits, tanks, bosses and a flamethrower.', tags: ['Fluff Strike with a friend', 'Six kinds of weapons', 'Friends’ leaderboard', 'Chat and groups'] },
   ],
   scruff: {
     time: '03:00', name: 'Careful, 18+', title: [['You broke Fluff.'], ['Now he drinks.', 'hot']],

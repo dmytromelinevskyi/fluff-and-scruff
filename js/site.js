@@ -1,5 +1,6 @@
 import { startPets, setMood, dressAll, burst, isScruff, still } from './pets.js';
 import { createMac, shotURL, films, roll, ready } from './mac.js';
+import { createDrop } from './drop.js';
 import { createGame } from './game.js';
 
 // What is said aloud, by whoever is here now: words.price is Fluff's or Scruff's.
@@ -39,12 +40,14 @@ const nest = $('.nest-pet'), fluff = $('[data-site-pet]'), say = $('.say');
 let mood = 0, quiet = 0, asleep = false;
 const rest = () => (asleep ? 'sleeping' : 'idle');
 function act(name, ms = 2200) { setMood(fluff, name); clearTimeout(mood); mood = setTimeout(() => setMood(fluff, rest()), ms); }
+const bubble = createDrop(say, { unit: () => 1.15, rim: 'rgb(238 243 232 / 0.16)', still });
 function tell(text, ms = 3600) {
-  $('small', say).textContent = words.you;
-  $('p', say).textContent = text;
-  say.classList.add('on');
+  // It hangs under him; on a phone he stands so near the edge that its neck moves a little to the right.
+  const start = nest.parentElement.getBoundingClientRect().left, from = (8 - start) / 1.15, to = (html.clientWidth - 8 - start) / 1.15;
+  const neck = Math.max(48, from + 47);
+  bubble.say(text, words.you, { neck, room: neck - 22, from, to, tint: isScruff() ? '#d08a40' : '#e8d3a0' });
   clearTimeout(quiet);
-  quiet = setTimeout(() => say.classList.remove('on'), ms);
+  quiet = setTimeout(bubble.hush, ms);
 }
 addEventListener('fluff:say', (event) => { act('laughing'); tell(event.detail); });
 

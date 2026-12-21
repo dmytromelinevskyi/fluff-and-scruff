@@ -25,9 +25,7 @@ export const uk = {
     { name: 'Закусь', title: [['Нагодуй.'], ['Бо загризе.']],
       lead: 'Бухлик живе за твоїм розкладом: ти не спиш, і він не спить. Неси шаурму, чухай пузо, терпи. А за зароблені пушинки купи йому нормальну шапку.', tags: ['Одинадцять ганебних ачівок', 'Шапки під пиво', 'Рівень росте, пузо теж'] },
     { name: 'Нарешті вечір', title: [['Дев’ять ігор.'], ['Робота втекла.']],
-      lead: 'Стрибки, змійка, пивний дощ: усе прямо в острові, шеф не помітить. А Пухлик друга заходить у гості й кличе на «Чотири в ряд». Хто програв, той біжить по пиво, а в рейтингу видно, хто лузер.', tags: ['«Чотири в ряд» на пиво', 'Рейтинг друзів і лузерів', 'Чат і групи, де всі свої'] },
-    { name: 'Зміна в тирі', title: [['Салат напав.'], ['Смажимо, бля.']],
-      lead: '«Пухлодесант» це аркада на весь екран: ями, танки, шість видів зброї, а бос там Великий салат. Грай сам або вдвох із таким самим, кожен на своєму Маку.', tags: ['Удвох, поки тримаєтесь', 'Боси. Не ті, що на роботі', 'Рекорди друзів'] },
+      lead: 'Стрибки, змійка, пивний дощ: усе в острові, шеф не помітить. Програв другові в «Чотири в ряд», біжиш по пиво. А на десерт «Пухлодесант» на весь екран: танки, вогнемет і бос Великий салат.', tags: ['«Пухлодесант» удвох, поки тримаєтесь', 'Боси. Не ті, що на роботі', 'Рейтинг друзів і лузерів', 'Чат і групи, де всі свої'] },
   ],
   scruff: {
     name: 'Пізно, вже 18+', title: [['Ну й шо'], ['ти наробив.']],
@@ -132,9 +130,7 @@ export const en = {
     { name: 'Bar snacks', title: [['Feed him.'], ['Or he’ll bite.']],
       lead: 'Scruff keeps your hours: you don’t sleep, so he doesn’t either. Bring him a kebab, scratch the belly, put up with the attitude. And spend the fluffies you earn on a decent hat for once.', tags: ['Eleven shameful achievements', 'Hats that go with beer', 'Levels go up, so does the belly'] },
     { name: 'Evening, finally', title: [['Nine games.'], ['Zero work.']],
-      lead: 'Jumps, snake, a rain of beer: all right in the island, the boss won’t notice. A friend’s beast comes over and calls you to Four in a Row. The loser fetches the beer, and the leaderboard shows who that is.', tags: ['Four in a Row for beer', 'A leaderboard of losers', 'Chat and groups'] },
-    { name: 'Target practice', title: [['Salads attack.'], ['Roast them.']],
-      lead: 'Fluff Strike is an arcade game on the whole screen: pits, tanks, six kinds of guns, and the boss is the Great Salad. Play alone or with somebody just as bad, each on your own Mac.', tags: ['Two players, while you can stand', 'Bosses. Not the ones at work', 'Friends’ records'] },
+      lead: 'Jumps, snake, a rain of beer: all in the island, the boss won’t notice. Lose to a friend at Four in a Row, fetch the beer. For dessert, Fluff Strike on the whole screen: tanks, a flamethrower and a boss called the Great Salad.', tags: ['Fluff Strike for two, while you can stand', 'Bosses. Not the ones at work', 'A leaderboard of losers', 'Chat and groups'] },
   ],
   scruff: {
     name: 'Too late, 18+', title: [['Now look'], ['what you’ve done.']],

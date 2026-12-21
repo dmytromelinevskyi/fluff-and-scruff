@@ -79,13 +79,7 @@ const mac = (t) => `
       </div>
       <div class="open"><img class="shot a" alt="" width="${WIDTH * 2}" height="${HEIGHT * 2}"><img class="shot b" alt="" width="${WIDTH * 2}" height="${HEIGHT * 2}"><video class="film" muted loop playsinline preload="none" disableremoteplayback></video>${pet('happy', ' data-open-pet')}<i class="ring"></i></div>
     </div>
-    <div class="drop" aria-hidden="true"><svg viewBox="0 0 930 573"><defs>
-      <linearGradient id="ground" class="ground" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
-      <linearGradient id="fade" class="fade" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
-      <radialGradient id="light" gradientUnits="userSpaceOnUse"><stop class="near"/><stop class="half" offset="0.5"/><stop class="none" offset="1"/></radialGradient>
-      <mask id="rise" maskUnits="userSpaceOnUse" x="-500" y="0" width="1000" height="400"><rect x="-500" width="1000" height="400" fill="url(#fade)"/></mask>
-      <clipPath id="below"><rect x="-500" width="1000" height="400"/></clipPath></defs>
-      <g><g class="halo" clip-path="url(#below)"><path class="outline wide"/><path class="outline mid"/><path class="outline thin"/></g><path class="outline body"/><path class="outline lit" fill="url(#ground)"/><path class="outline warm" fill="url(#light)" mask="url(#rise)"/></g></svg><div class="words"></div></div>
+    <div class="drop" aria-hidden="true"><canvas></canvas><div class="words"></div></div>
     <video class="arcade" muted loop playsinline preload="none" disableremoteplayback aria-hidden="true"></video>
     <div class="flash" aria-hidden="true"></div>
     <svg class="cursor" viewBox="0 0 24 34" aria-hidden="true"><path d="M2 2v25l6-6 4.4 10.2 4.8-2L12.8 19H21z"/></svg>
@@ -141,7 +135,7 @@ function page(t) {
   <nav aria-label="${t.navLabel}">${t.nav.map(([href, text]) => `<a href="${href}">${text}</a>`).join('')}</nav>
   <a class="lang" href="${t.other}" hreflang="${alt.lang}" lang="${alt.lang}" title="${t.otherTitle}">${t.otherLabel}</a>
   <a class="get" href="${dmg}" data-download>${label(t.download, t.phone.short)}</a>
-  <div class="say" role="status"><small></small><p></p></div>
+  <div class="drop say" role="status"><canvas aria-hidden="true"></canvas><div class="words"></div></div>
 </header>
 
 <nav class="rail"${attrs({ 'aria-label': t.railLabel })}><ol>${rail.map(([id, hour, label]) => `<li data-for="${id}"><a href="#${id}"${attrs({ 'aria-label': label })}>${hour}</a></li>`).join('')}</ol></nav>

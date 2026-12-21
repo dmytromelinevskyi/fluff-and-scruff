@@ -52,7 +52,7 @@ const tabAt = (x, tab) => tabs[sectionOf(tab)].find((name) => { const [from, to]
 export function createMac(root, words) {
   const $ = (selector) => root.querySelector(selector);
   const cam = $('.cam'), screen = $('.screen'), island = $('.island'), cursor = $('.cursor'), ring = $('.ring'), glow = $('.glow'), keys = $('.keys'), note = $('.window.pad'), chat = $('.window.chat'), mark = $('mark'), film = $('.film'), arcade = $('.arcade'), flash = $('.flash'), right = $('.right'), guest = $('.guest'), pet = $('[data-mac-pet]'), big = $('[data-open-pet]'), star = $('[data-star]'), bar = $('.dockbar'), panel = $('.panel'), opened = $('.opened-window'), clock = $('[data-clock]');
-  const drop = createDrop($('.drop'), () => screen.clientWidth / DESK);
+  const drop = createDrop($('.drop'), { unit: () => screen.clientWidth / DESK, zoom: () => stage.view?.[0] || 1 });
   const shots = [...root.querySelectorAll('.shot')];
   const small = () => matchMedia('(max-width: 1080px)').matches;
   let tab = null, run = 0, visiting = false, scene = null, shown = '', iw = 281;
@@ -76,7 +76,7 @@ export function createMac(root, words) {
       stage.view = [z, x, y];
     },
     // Closed, the camera comes near; open, it steps back and on a phone goes on to the part that matters.
-    near() { stage.look(small() ? 2 : 1.32, MIDDLE, 0); cam.classList.add('near'); },
+    near() { stage.look(small() ? 2 : 1.6, MIDDLE, 0); cam.classList.add('near'); },
     far() { stage.look(small() ? 1.1 : 1, MIDDLE, 0); cam.classList.remove('near'); },
     part(x, y, z = 2.1) { if (small()) stage.look(z, LEFT + x, y); },
     pet(mood) { setMood(pet, mood); setMood(star, mood); },
@@ -109,7 +109,7 @@ export function createMac(root, words) {
     // His line, or a friend's one: that hangs under the camera, with a bubble.
     say(text, name = words.you, tone = '') {
       const own = name === words.you, tint = { alarm: '#ff4136', calm: '#4fcf7f' }[tone] || (own ? (isScruff() ? '#d08a40' : '#e8d3a0') : '#5ad3c3');
-      drop.say(text, name, { iw, tone, tint, speech: own, mark: tone === 'alarm' ? 'warn' : own ? '' : 'bubble' });
+      drop.say(text, name, { neck: own ? 465 - iw / 2 + 42 : 465, room: own ? 30 : iw / 2 - 12, tint, alarm: !!tone, speech: own, mark: { alarm: 'warn', calm: 'calm' }[tone] || (own ? '' : 'bubble') });
     },
     hush() { drop.hush(); },
     // The Dock, a panel over the desktop (⌘Tab, the windows over the Dock) and a window that stands open.
@@ -182,6 +182,7 @@ export function createMac(root, words) {
   const scenes = {
     // Why anybody needs him, in half a minute: what was copied over is still there, he warns by himself, the window that was lost, a volume for every app, a game.
     async hero(wait) {
+      if (!small()) stage.look(1.32, MIDDLE, 0);
       stage.write('home', 'address');
       stage.pet('happy'); note.classList.add('on'); await wait(1300);
       stage.pointer(500, 268, 10); await wait(150);
@@ -279,29 +280,23 @@ export function createMac(root, words) {
       stage.far(); stage.pointer(LEFT + 688, 17); await wait(900);
       stage.tap(); await stage.show('banks'); await wait(900); stage.part(620, 170, 1.8); stage.pointer(LEFT + 789, 146); await wait(3600);
     },
-    // A friend's pet comes to play, and the games follow one another right in the island.
+    // The evening: a friend's pet comes to play, three games follow one another right in the island, and Fluff Strike takes the whole screen.
     async games(wait) {
-      await wait(700);
-      stage.pet('surprised'); guest.classList.add('on'); setMood(guest, 'walking'); stage.wing('', 330); await wait(1500);
-      setMood(guest, 'love'); stage.pet('love');
-      stage.say(words.guestLine, words.guest); await wait(3600);
-      stage.hush(); setMood(guest, 'happy'); stage.pet('dancing'); await wait(900);
-      stage.pointer(595, 250, 10); await wait(100); stage.pointer(465, 18); await wait(800);
-      await stage.open('games'); await wait(1200);
-      const [tile, wide] = isScruff() ? [509, 156] : [427, 197];
-      stage.part(tile + wide / 2, 134, 1.8); stage.pointer(LEFT + tile + wide / 2, 134); await wait(900);
-      stage.ring(tile, 72, wide, 125); await wait(300); stage.tap(); await wait(300);
-      cursor.classList.remove('on'); stage.far(); await stage.show('play'); await wait(12600);
-      stage.close(); stage.pet('laughing'); await wait(2200);
-    },
-    async strike(wait) {
       roll(arcade, 'strike').then(() => { if (!cam.classList.contains('playing')) arcade.pause(); });
       await wait(500);
-      stage.pointer(595, 250, 10); await wait(100); stage.pointer(465, 18); await wait(750);
-      await stage.open('games'); await wait(1300);
-      stage.part(525, 260, 1.8); stage.pointer(LEFT + 525, 262); await wait(1000);
+      stage.pet('surprised'); guest.classList.add('on'); setMood(guest, 'walking'); stage.wing('', 330); await wait(1300);
+      setMood(guest, 'love'); stage.pet('love');
+      stage.say(words.guestLine, words.guest); await wait(3000);
+      stage.hush(); stage.pointer(595, 250, 10); await wait(100); stage.pointer(465, 18); await wait(750);
+      await stage.open('games'); await wait(900);
+      stage.part(320, 262, 1.8); stage.pointer(LEFT + 320, 262); await wait(800);
+      stage.ring(222, 205, 197, 125); await wait(250); stage.tap(); await wait(300);
+      // The film begins with the jumps of the first screen: here it goes from the flight on.
+      cursor.classList.remove('on'); stage.far(); await stage.show('play'); film.currentTime = 3.45; await wait(9100);
+      await stage.show('games'); await wait(350);
+      stage.part(525, 262, 1.8); stage.pointer(LEFT + 525, 262); await wait(850);
       stage.ring(427, 205, 197, 125); stage.tap(); await wait(450);
-      cursor.classList.remove('on');
+      cursor.classList.remove('on'); guest.classList.remove('on');
       island.classList.remove('is-open'); cam.classList.remove('opened'); ring.classList.remove('on');
       stage.look(1, MIDDLE, 0); stage.wing('', 185); cam.classList.add('playing');
       await roll(arcade, 'strike'); arcade.classList.add('on'); await wait(9700);
@@ -310,9 +305,9 @@ export function createMac(root, words) {
     },
   };
   // The day goes by on the Mac as well: what each scene finds in the sky and on the clock.
-  const hours = { ukraine: ['day', '10:30'], copy: uk ? ['day', '12:15'] : ['day', '10:15'], call: uk ? ['day', '14:00'] : ['day', '13:00'], windows: uk ? ['day', '13:00'] : ['day', '11:30'], who: ['dusk', '17:30'], games: ['night', '20:30'], strike: ['night', '22:00'] };
+  const hours = { hero: ['morning', '09:00'], ukraine: ['day', '10:30'], copy: uk ? ['day', '12:15'] : ['day', '10:15'], call: uk ? ['day', '14:00'] : ['day', '13:00'], windows: uk ? ['day', '13:00'] : ['day', '11:30'], who: ['dusk', '17:30'], games: ['night', '20:30'] };
   // With «reduce motion» a step is one picture: what its scene comes to.
-  const poses = { hero: 'clipboard', call: 'sound', who: 'pet', copy: 'clipboard', windows: 'actions', games: 'games', strike: 'games', ukraine: 'light' };
+  const poses = { hero: 'clipboard', call: 'sound', who: 'pet', copy: 'clipboard', windows: 'actions', games: 'games', ukraine: 'light' };
 
   async function play(name) {
     const mine = ++run;
