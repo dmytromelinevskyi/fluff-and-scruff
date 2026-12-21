@@ -67,6 +67,7 @@ const mac = (t) => `
     <div class="menubar" aria-hidden="true"><b>${t.js.you}</b>${t.js.menu.map((item) => `<span>${item}</span>`).join('')}<time data-clock>14:15</time></div>
     <div class="window pad" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span>${t.js.noteTitle}</span></div><p>${t.js.home}<mark>${t.js.address}</mark></p></div>
     <div class="window chat" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span>${t.js.guest}</span></div><p class="theirs"></p><p class="mine"></p></div>
+    <div class="window job" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span></span></div><p><b></b><em></em></p><u><i></i></u></div>
     <img class="opened-window" alt="" aria-hidden="true">
     <div class="dockbar" aria-hidden="true"><img src="${stamp('assets/dock.webp')}" alt="" width="772" height="100"></div>
     <div class="panel" aria-hidden="true"></div>
@@ -85,6 +86,7 @@ const mac = (t) => `
     <svg class="cursor" viewBox="0 0 24 34" aria-hidden="true"><path d="M2 2v25l6-6 4.4 10.2 4.8-2L12.8 19H21z"/></svg>
   </div></div></div>
   <div class="deck" aria-hidden="true"></div>
+  <div class="mobile" aria-hidden="true"><time></time><b></b><div></div></div>
   <button class="star" type="button"${attrs({ 'aria-label': t.petLabel })}>${pet('happy', ' data-star')}</button>
 </div>`;
 

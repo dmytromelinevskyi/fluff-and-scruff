@@ -22,6 +22,7 @@ const same = [
   [/title\.0\.0$/, 'the first half of a title: the joke is in the second one'],
   [/^all\.groups\.\d\.(0|1\.\d+)$/, 'the wall of everything he does: a plain list'],
   [/^js\.hot$/, 'what the island itself says when the Mac is hot'],
+  [/^js\.(job\.[02]|phone\.\d)$/, 'a window that exports a video, and the app’s own commands and answers, the same for both'],
   [/^privacy\.list\.\d\.0$/, 'what each line of Privacy is about'],
   [/^faq\.list\.\d\.0$/, 'plain questions'],
   [/^price\.(free|list\.\d+)$/, 'what the price list lists'],
