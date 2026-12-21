@@ -95,7 +95,7 @@ setTimeout(() => { if (scrollY < 300) { act(hour < 5 ? 'yawning' : 'happy'); if 
 
 // ---- Words come in, sections get a remark ----
 const reveal = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('seen'); reveal.unobserve(entry.target); } }), { rootMargin: '0px 0px -4% 0px' });
-$$('.hero-copy, .hint, .step-copy, .look .wrap > div, .split > div, .side-by-side, .block .wrap > .title, .block .wrap > .lead, .out, .wrap > .note, .made .wrap, .field, .where > div, .plan, .last .wrap').forEach((element) => reveal.observe(element));
+$$('.hero-copy, .hint, .step-copy, .look-grid > div, .receipt, .split > div, .side-by-side, .block .wrap > .title, .block .wrap > .lead, .out, .wrap > .note, .made .wrap, .field, .where > div, .plan, .last .wrap').forEach((element) => reveal.observe(element));
 const remarks = new IntersectionObserver((entries) => entries.forEach((entry) => {
   if (!entry.isIntersecting) return;
   remarks.unobserve(entry.target);
@@ -235,28 +235,34 @@ measure(); travel();
 })();
 
 // ---- Look closer ----
-const chips = $$('.chips button'), lists = $$('.items'), closer = $('.closer-island img'), reel = $('.closer-island video'), frame = $('.closer-screen'), caption = $('.closer figcaption');
-// These have a window of their own, the rest are tabs of the island.
-const WINDOWS = ['film', 'recap', 'command', 'address'];
-let picked = 0;
-function pick(button, moved = true) {
-  const turn = ++picked, words = $('em', button), next = new Image();
-  $$('.items button').forEach((other) => (other === button ? other.setAttribute('aria-current', 'true') : other.removeAttribute('aria-current')));
-  const name = button.dataset.shot;
-  closer.classList.add('off'); reel.classList.remove('on'); reel.pause();
-  next.src = shotURL(name);
-  ready(next).then(() => {
-    if (turn !== picked) return;
-    closer.src = next.src; closer.alt = ($(isScruff() ? '.drunk' : '.sober', words) || words).textContent; caption.innerHTML = words.innerHTML;
-    // The game takes the whole screen, not the island.
-    frame.classList.toggle('full', name === 'strike');
-    frame.classList.toggle('window-shot', WINDOWS.includes(name));
-    // A film rolls over its still picture, but only for who asked: not on the page's own start.
-    if (moved && !still && films.includes(name)) roll(reel, name).then(() => { if (turn === picked) reel.classList.add('on'); else reel.pause(); });
-    if (moved) frame.scrollLeft = 0;
-    closer.classList.remove('off');
-  });
+// A list of pictures and the frame they are shown in: the gallery, and the money below.
+function createCloser(root) {
+  const closer = $('.closer-island img', root), reel = $('.closer-island video', root), frame = $('.closer-screen', root), caption = $('.closer figcaption', root);
+  let picked = 0;
+  function pick(button = $('.items [aria-current]', root), moved = true) {
+    const turn = ++picked, words = $('em', button), next = new Image();
+    $$('.items button', root).forEach((other) => (other === button ? other.setAttribute('aria-current', 'true') : other.removeAttribute('aria-current')));
+    const name = button.dataset.shot;
+    closer.classList.add('off'); reel.classList.remove('on'); reel.pause();
+    next.src = shotURL(name);
+    ready(next).then(() => {
+      if (turn !== picked) return;
+      closer.src = next.src; closer.alt = ($(isScruff() ? '.drunk' : '.sober', words) || words).textContent; caption.innerHTML = words.innerHTML;
+      // The game takes the whole screen, not the island.
+      frame.classList.toggle('full', name === 'strike');
+      frame.classList.toggle('window-shot', 'window' in button.dataset);
+      // A film rolls over its still picture, but only for who asked: not on the page's own start.
+      if (moved && !still && films.includes(name)) roll(reel, name).then(() => { if (turn === picked) reel.classList.add('on'); else reel.pause(); });
+      if (moved) frame.scrollLeft = 0;
+      closer.classList.remove('off');
+    });
+  }
+  $$('.items button', root).forEach((button) => button.addEventListener('click', () => pick(button)));
+  return pick;
 }
+const chips = $$('.chips button'), lists = $$('#look .items'), pick = createCloser($('#look')), pickMoney = createCloser($('#money'));
+// The hamster and the jar come alive once they are on the screen.
+new IntersectionObserver(([entry], watch) => { if (entry.isIntersecting) { watch.disconnect(); pickMoney(); } }, { threshold: 0.5 }).observe($('#money .closer'));
 chips.forEach((chip, index) => {
   chip.tabIndex = index ? -1 : 0;
   chip.addEventListener('click', () => {
@@ -268,14 +274,13 @@ chips.forEach((chip, index) => {
     if (step) { const next = chips[(index + step + chips.length) % chips.length]; next.focus(); next.click(); }
   });
 });
-$$('.items button').forEach((button) => button.addEventListener('click', () => pick(button)));
 
 // ---- Fluff or Scruff: the whole site is one of them, and stays so on the next visit and in the other language ----
 const stand = $('[data-scruff-pet]'), game = createGame($('.field'), () => {});
 function turn(on) {
   html.classList.toggle('scruff', on);
   try { localStorage.fluffMode = on ? 'scruff' : 'fluff'; } catch { /* a private window forgets, that's fine */ }
-  swap(); dressAll(); game.dress(); pick($('.items [aria-current]'), false);
+  swap(); dressAll(); game.dress(); pick(undefined, false); pickMoney(undefined, false);
   dispatchEvent(new Event('fluff:scruff'));
   clearTimeout(settle); settle = setTimeout(() => { measure(); travel(); pave(); }, 250);
   setMood(stand, on ? 'burping' : 'love');
@@ -296,4 +301,4 @@ $$('[data-turn]').forEach((button) => button.addEventListener('click', () => {
   // Whoever is here already takes you back up.
   if (on === isScruff()) scrollTo({ top: 0 }); else turn(on);
 }));
-if (isScruff()) { closer.src = shotURL('home'); pick($('.items [aria-current]'), false); setMood(stand, 'idle'); }
+if (isScruff()) { pick(undefined, false); pickMoney(undefined, false); setMood(stand, 'idle'); }

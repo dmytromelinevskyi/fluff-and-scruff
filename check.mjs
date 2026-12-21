@@ -22,9 +22,11 @@ const same = [
   [/title\.0\.0$/, 'the first half of a title: the joke is in the second one'],
   [/^privacy\.list\.\d\.0$/, 'what each line of Privacy is about'],
   [/^faq\.list\.\d\.0$/, 'plain questions'],
+  [/^price\.(free|list\.\d+)$/, 'what the price list lists'],
+  [/^money\.list\.\d\.0$/, 'names of pictures'],
   [/^game\.label$/, 'how to play, for screen readers'],
   [/^game\.best$|^price\.terminal$|^footer\.(releases|nav)$/, 'plain labels'],
-  [/^js\.(note|noteTitle|guest|home|page)$|^js\.ask\.(title|sum|place|no)$|^js\.menu\.\d$/, 'the made-up Mac: its menu, a note, a friend’s cat, a payment'],
+  [/^js\.(noteTitle|guest|home|page)$|^js\.menu\.\d$/, 'the made-up Mac: its menu, a note, a friend’s cat'],
 ];
 
 const troubles = [];
@@ -59,7 +61,7 @@ for (const name of Object.keys(shots)) for (const lang of ['uk', 'en']) for (con
 for (const name of Object.keys(films)) for (const lang of ['uk', 'en']) for (const mode of ['', '-scruff']) if (!existsSync(`assets/films/${name}-${lang}${mode}.mp4`)) wrong(`no film ${name}-${lang}${mode}`);
 const twins = Object.keys(shots).flatMap((name) => ['uk', 'en'].map((lang) => [name, lang])).filter(([name, lang]) => existsSync(`assets/tabs/${name}-${lang}-scruff.webp`) && readFileSync(`assets/tabs/${name}-${lang}.webp`).equals(readFileSync(`assets/tabs/${name}-${lang}-scruff.webp`)));
 twins.forEach(([name, lang]) => wrong(`${name}-${lang}: Scruff’s picture is Fluff’s one`));
-for (const shot of ['uk', 'en'].flatMap((lang) => sober[lang].look.groups.flatMap(([, items]) => items.map(([name]) => name)))) if (!shots[shot]) wrong(`the gallery asks for a picture nobody makes: ${shot}`);
+for (const shot of ['uk', 'en'].flatMap((lang) => [...sober[lang].look.groups.flatMap(([, items]) => items), ...sober[lang].money.list].map(([name]) => name))) if (!shots[shot]) wrong(`the gallery asks for a picture nobody makes: ${shot}`);
 for (const file of readdirSync('assets/pets').filter((file) => file.startsWith('fluff-'))) if (!existsSync(`assets/pets/${file.replace('fluff', 'scruff')}`)) wrong(`no ${file} for Scruff`);
 for (const [, mood] of scripts.matchAll(/(?:pet|big|setMood|act|show)\((?:[\w$('\[\]\-") .]+, )?'(\w+)'/g)) if (!shots[mood] && !existsSync(`assets/pets/scruff-${mood}.webp`)) wrong(`no strip for the mood ${mood}`);
 

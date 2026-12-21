@@ -3,7 +3,7 @@ import { writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import * as sober from './src/strings.mjs';
 import * as drunk from './src/scruff.mjs';
-import { WIDTH, HEIGHT } from './tools/list.mjs';
+import { WIDTH, HEIGHT, shots } from './tools/list.mjs';
 
 const site = 'https://dmytromelinevskyi.github.io/fluff-and-scruff/';
 const dmg = 'https://github.com/dmytromelinevskyi/fluff-and-scruff-releases/releases/latest/download/Fluff-and-Scruff.dmg';
@@ -65,8 +65,11 @@ const mac = (t) => `
 <div class="mac" id="mac">
   <div class="lid"><div class="screen"><div class="cam"><i class="sun" aria-hidden="true"></i>
     <div class="menubar" aria-hidden="true"><b>${t.js.you}</b>${t.js.menu.map((item) => `<span>${item}</span>`).join('')}<time data-clock>14:15</time></div>
-    <div class="window pad" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span>${t.js.noteTitle}</span></div><p>${t.js.note}<mark>${t.js.noteHit}</mark></p></div>
+    <div class="window pad" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span>${t.js.noteTitle}</span></div><p>${t.js.home}<mark>${t.js.address}</mark></p></div>
     <div class="window chat" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span>${t.js.guest}</span></div><p class="theirs"></p><p class="mine"></p></div>
+    <img class="opened-window" alt="" aria-hidden="true">
+    <div class="dockbar" aria-hidden="true"><img src="${stamp('assets/dock.webp')}" alt="" width="772" height="100"></div>
+    <div class="panel" aria-hidden="true"></div>
     <div class="keys" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true"></div>
     <div class="island" data-island>
@@ -90,6 +93,12 @@ const mac = (t) => `
   <div class="deck" aria-hidden="true"></div>
   <button class="star" type="button"${attrs({ 'aria-label': t.petLabel })}>${pet('happy', ' data-star')}</button>
 </div>`;
+
+// Pictures of the app to pick from, and the one picked.
+// These are windows of their own, the rest are tabs of the island.
+const own = (shot) => !!shots[shot].flag;
+const items = (list, more = '', first = true) => `<ol class="items"${more}>${list.map(([shot, text], row) => `<li><button type="button" data-shot="${shot}"${own(shot) ? ' data-window' : ''}${first && !row ? ' aria-current="true"' : ''}><span>${String(row + 1).padStart(2, '0')}</span><em>${text}</em></button></li>`).join('')}</ol>`;
+const figure = (t, [[shot, text]]) => `<figure class="closer"><div class="closer-screen${own(shot) ? ' window-shot' : ''}"><div class="closer-island"><img src="assets/tabs/${shot}-${t.lang}.webp?v=${pictures}"${attrs({ alt: text })} width="${WIDTH * 2}" height="${HEIGHT * 2}" loading="lazy"><video muted loop playsinline preload="none" disableremoteplayback></video></div></div><figcaption>${text}</figcaption></figure>`;
 
 function page(t) {
   const alt = t.lang === 'uk' ? en : uk, url = site + (t.file === 'index.html' ? '' : t.file);
@@ -155,7 +164,7 @@ function page(t) {
       <ul class="tags up">${t.hero.tags.map((tag) => `<li>${tag}</li>`).join('')}</ul>
     </div>
     <p class="hint up">${t.hero.hint}</p>
-    <a class="scroll" href="#who"><span>${t.hero.scroll}</span><i></i></a>
+    <a class="scroll" href="#${t.steps[0].id}"><span>${t.hero.scroll}</span><i></i></a>
   </section>
 ${t.steps.map((step, index) => `  <section class="step" id="${step.id}" data-scene="${step.id}" data-side="${index % 2 ? 'right' : 'left'}" style="grid-row: ${index + 2}">
     <div class="step-copy">
@@ -191,9 +200,9 @@ ${t.steps.map((step, index) => `  <section class="step" id="${step.id}" data-sce
     </div>
     <div class="picker">
       <div class="chips" role="tablist">${t.look.groups.map(([name], index) => `<button type="button" role="tab" id="chip-${index}" aria-controls="group-${index}" aria-selected="${!index}">${name}</button>`).join('')}</div>
-      ${t.look.groups.map(([, items], index) => `<ol class="items" role="tabpanel" id="group-${index}" aria-labelledby="chip-${index}"${index ? ' hidden' : ''}>${items.map(([shot, text], row) => `<li><button type="button" data-shot="${shot}"${!index && !row ? ' aria-current="true"' : ''}><span>${String(row + 1).padStart(2, '0')}</span><em>${text}</em></button></li>`).join('')}</ol>`).join('\n      ')}
+      ${t.look.groups.map(([, list], index) => items(list, ` role="tabpanel" id="group-${index}" aria-labelledby="chip-${index}"${index ? ' hidden' : ''}`, !index)).join('\n      ')}
     </div>
-    <figure class="closer"><div class="closer-screen"><div class="closer-island"><img src="assets/tabs/home-${t.lang}.webp?v=${pictures}"${attrs({ alt: t.look.groups[0][1][0][1] })} width="${WIDTH * 2}" height="${HEIGHT * 2}" loading="lazy"><video muted loop playsinline preload="none" disableremoteplayback></video></div></div><figcaption>${t.look.groups[0][1][0][1]}</figcaption></figure>
+    ${figure(t, t.look.groups[0][1])}
   </div>
 </section>
 
@@ -213,6 +222,7 @@ ${t.made ? `<aside class="made"><div class="wrap"><i class="flag" aria-hidden="t
   <div class="wrap">
     <p class="kicker">${t.price.kicker}</p>
     <h2 class="title huge">${lines(t.price.title)}</h2>
+    <ul class="receipt up">${[...t.price.list.map((name) => [name, t.price.free]), t.price.self].map(([name, cost]) => `<li><span>${name}</span><i></i><b>${cost}</b></li>`).join('')}</ul>
     <div class="plans">
       <div class="plan main up"><h3>${t.price.install}</h3><p>${t.price.installText}</p>${get(t, t.hero.cta)}</div>
       <div class="plan up desk-only"><h3>${t.price.terminal}</h3><p>${t.price.terminalText}</p>${brew(t)}</div>
@@ -229,6 +239,21 @@ ${t.made ? `<aside class="made"><div class="wrap"><i class="flag" aria-hidden="t
     </div>
     <div class="field up"><canvas tabindex="0" role="img"${attrs({ 'aria-label': t.game.label, 'data-start': t.game.start, 'data-touch': t.game.touch, 'data-over': t.game.over })}></canvas>
       <p class="score"><span>${t.game.score} <b data-score>0</b></span><span>${t.game.best} <b data-best>0</b></span></p><p class="banner"></p></div>
+  </div>
+</section>
+
+<section class="block" id="money">
+  <div class="wrap look-grid">
+    <div class="look-head">
+      <p class="kicker">${t.money.kicker}</p>
+      <h2 class="title">${lines(t.money.title)}</h2>
+      <p class="lead up">${t.money.lead}</p>
+    </div>
+    <div class="picker">
+      ${items(t.money.list)}
+      <a class="button ghost up" href="https://dibslyapp.com" target="_blank" rel="noopener">${t.money.link}</a>
+    </div>
+    ${figure(t, t.money.list)}
   </div>
 </section>
 

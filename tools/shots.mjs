@@ -23,9 +23,14 @@ for (const [name, shot] of Object.entries(shots)) {
 }
 async function draw({ name, shot, lang, who }) {
   const file = `${name}-${lang}${who === 'scruff' ? '-scruff' : ''}`, png = join(folder, `${file}.png`);
-  await run(app, shot.flag ? [shot.flag, png, ...shot.after(lang, who)] : ['--render-island', png, shot.tab], { ...stage(lang, who), ...shot.env });
+  await run(app, shot.flag ? [shot.flag, png, ...(shot.after?.(lang, who) || [])] : ['--render-island', png, shot.tab], { ...stage(lang, who), ...shot.env });
   const crop = shot.crop ? ['-crop', ...shot.crop.map(String)] : [];
   await run('cwebp', ['-quiet', '-q', '88', '-m', '6', '-sharp_yuv', ...crop, png, '-o', join(root, 'assets/tabs', `${file}.webp`)]);
+}
+if (!measure && (!only.length || only.includes('dock'))) {
+  const png = join(folder, 'dock.png');
+  await run(app, ['--render-demo-dock', png], stage('uk', 'fluff'));
+  await run('cwebp', ['-quiet', '-q', '90', '-m', '6', png, '-o', join(root, 'assets/dock.webp')]);
 }
 const queue = measure ? [] : [...jobs];
 await Promise.all(Array.from({ length: 6 }, async () => { for (let job; (job = queue.shift());) await draw(job); }));

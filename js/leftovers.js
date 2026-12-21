@@ -57,6 +57,7 @@ export async function walk() {
   try {
     for (const scene of document.querySelectorAll('[data-scene]')) { scrollTo(0, scene.getBoundingClientRect().top + scrollY); await rest(3600); }
     for (const chip of document.querySelectorAll('.chips button')) { chip.click(); await rest(250); for (const button of document.querySelectorAll('.items:not([hidden]) button')) { button.click(); await rest(200); look(); } }
+    for (const button of document.querySelectorAll('#money .items button')) { button.click(); await rest(200); look(); }
     for (const section of document.querySelectorAll('main > section, footer')) { section.scrollIntoView(); await rest(300); }
     const pet = document.querySelector('.nest-pet');
     for (let i = 0; i < 11; i++) { pet.click(); look(); await rest(10); }

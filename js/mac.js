@@ -12,7 +12,7 @@ const who = () => (isScruff() ? 'scruff' : 'fluff');
 // Decoded, so that it doesn't flash; a page in the background decodes nothing, so it isn't waited for long.
 export const ready = (image) => Promise.race([image.decode().catch(() => {}), new Promise((done) => setTimeout(done, 1500))]);
 // Moving pictures the app drew frame by frame; with «reduce motion» their still ones stay.
-export const films = ['money', 'strike'];
+export const films = ['money', 'strike', 'play'];
 export const filmURL = (name) => `assets/films/${name}-${lang}${isScruff() ? '-scruff' : ''}.mp4?v=${document.documentElement.dataset.shots}`;
 // Plays a film from its start, once it can; a slow line is not waited for long.
 export async function roll(video, name) {
@@ -25,7 +25,7 @@ export const shotURL = (name) => `assets/tabs/${name}-${lang}${isScruff() ? '-sc
 
 // How the sections stand in the camera's row; what each opens, and where every picture of the site belongs. The demo's icons really work.
 const rows = { left: [['home'], ['pet', 'games', 'friends'], ['sound', 'time']], right: [['files', 'vault'], ['mac', 'agents'], ['money', 'ukraine']] };
-const tabs = { home: ['home'], pet: ['pet', 'wardrobe', 'levels'], games: ['games'], friends: ['friends'], sound: ['music', 'sound'], time: ['timer', 'events'], files: ['clipboard', 'shelf', 'notes'], vault: ['cards'], mac: ['mac', 'power', 'actions', 'devices', 'notifications'], agents: ['claude'], money: ['money', 'analytics', 'invest', 'goals', 'split', 'clients', 'rates'], ukraine: ['light'] };
+const tabs = { home: ['home'], pet: ['pet', 'wardrobe', 'levels'], games: ['games', 'play'], friends: ['friends'], sound: ['music', 'sound'], time: ['timer', 'events'], files: ['clipboard', 'shelf', 'notes'], vault: ['cards'], mac: ['mac', 'power', 'actions', 'devices', 'notifications'], agents: ['claude'], money: ['money', 'analytics', 'invest', 'goals', 'split', 'clients', 'rates'], ukraine: ['light'] };
 const sectionOf = (tab) => Object.keys(tabs).find((name) => tabs[name].includes(tab));
 
 // A closed section is a 32-point icon; the open one is its pill with 7 points of air on both sides.
@@ -51,7 +51,7 @@ const tabAt = (x, tab) => tabs[sectionOf(tab)].find((name) => { const [from, to]
 
 export function createMac(root, words) {
   const $ = (selector) => root.querySelector(selector);
-  const cam = $('.cam'), screen = $('.screen'), island = $('.island'), cursor = $('.cursor'), ring = $('.ring'), glow = $('.glow'), keys = $('.keys'), note = $('.window.pad'), chat = $('.window.chat'), mark = $('mark'), film = $('.film'), arcade = $('.arcade'), flash = $('.flash'), right = $('.right'), guest = $('.guest'), pet = $('[data-mac-pet]'), big = $('[data-open-pet]'), star = $('[data-star]'), clock = $('[data-clock]');
+  const cam = $('.cam'), screen = $('.screen'), island = $('.island'), cursor = $('.cursor'), ring = $('.ring'), glow = $('.glow'), keys = $('.keys'), note = $('.window.pad'), chat = $('.window.chat'), mark = $('mark'), film = $('.film'), arcade = $('.arcade'), flash = $('.flash'), right = $('.right'), guest = $('.guest'), pet = $('[data-mac-pet]'), big = $('[data-open-pet]'), star = $('[data-star]'), bar = $('.dockbar'), panel = $('.panel'), opened = $('.opened-window'), clock = $('[data-clock]');
   const drop = createDrop($('.drop'), () => screen.clientWidth / DESK);
   const shots = [...root.querySelectorAll('.shot')];
   const small = () => matchMedia('(max-width: 1080px)').matches;
@@ -112,10 +112,20 @@ export function createMac(root, words) {
       drop.say(text, name, { iw, tone, tint, speech: own, mark: tone === 'alarm' ? 'warn' : own ? '' : 'bubble' });
     },
     hush() { drop.hush(); },
-    // A payment the phone caught: the hamster asks what to do with it.
-    ask() {
-      const { line, title, sum, place, yes, no } = words.ask;
-      drop.pour(`<i class="hamster"></i><div class="ask"><small>${line}</small><p><span>${title}</span><span>${sum}</span></p><small>${place}</small><div><b>${yes}</b><b>${no}</b></div></div>`, { iw, speech: false, tint: '#e08a3c' });
+    // The Dock, a panel over the desktop (⌘Tab, the windows over the Dock) and a window that stands open.
+    dock(on) { bar.classList.toggle('on', on); },
+    async panel(name, x, y, w) {
+      await picture(name);
+      const [next, now] = [document.createElement('img'), panel.firstElementChild];
+      next.alt = ''; next.src = url(name); await ready(next);
+      if (now) now.replaceWith(next); else panel.append(next);
+      for (const [key, value] of Object.entries({ x, y, w })) panel.style.setProperty(`--${key}`, value);
+      panel.classList.add('on');
+    },
+    away() { panel.classList.remove('on'); },
+    async window(name) {
+      opened.classList.remove('on'); await picture(name);
+      opened.src = url(name); await ready(opened); opened.classList.add('on');
     },
     // What was copied goes up into the notch: from where on the desktop, and what it looks like.
     fly(look, x, y) {
@@ -142,31 +152,56 @@ export function createMac(root, words) {
       island.classList.remove('is-open'); cam.classList.remove('opened');
       drop.clear();
       film.pause(); film.classList.remove('on'); arcade.pause(); cam.classList.remove('playing');
-      [note, chat, arcade, mark, keys, glow, cursor, guest, ring, flash].forEach((part) => part.classList.remove('on'));
+      [bar, panel, opened, note, chat, arcade, mark, keys, glow, cursor, guest, ring, flash].forEach((part) => part.classList.remove('on'));
       stage.pet('idle'); stage.wing(); stage.hop(false); stage.near();
     },
   };
   const song = '<i class="cover"></i><span class="eq"><i></i><i></i><i></i><i></i></span>';
 
+  // What several scenes do.
+  const copied = async (look, x, y) => { stage.key('⌘', 'C'); stage.fly(look, x, y); await new Promise((go) => setTimeout(go, 650)); stage.pet('clapping'); };
+  // An old copy, the last one in the list, is back on the clipboard with one click.
+  const recall = async (wait) => {
+    await stage.open('clipnew'); await wait(1300);
+    stage.part(200, 250, 1.9);
+    stage.pointer(LEFT + 200, 279); await wait(850);
+    stage.ring(16, 261, 814, 36); await wait(500); stage.tap(); await stage.show('clipboard');
+  };
+  // ⌘Tab, once more and once more: the window you were looking for.
+  const switcher = async (wait, y = 185) => {
+    for (const number of [1, 2, 3]) { stage.key('⌘', 'Tab'); await stage.panel(`switcher${number}`, 33, y, 864); await wait(number === 1 ? 1500 : 750); }
+    stage.away(); stage.pet('clapping'); await stage.window('photo');
+  };
+  const mixer = async (wait) => {
+    const [from, to] = places[lang][who()].sound.tab;
+    stage.far(); stage.pointer(LEFT + (from + to) / 2, 52); await wait(850);
+    stage.tap(); await stage.show('sound'); await wait(700);
+    stage.part(420, 210, 1.5); stage.ring(16, 207, 814, 60); stage.pointer(LEFT + 535, 248);
+  };
+
   const scenes = {
-    // All of him in half a minute: he catches a copy, hops in and shows the island, asks about a payment, dances.
+    // Why anybody needs him, in half a minute: what was copied over is still there, he warns by himself, the window that was lost, a volume for every app, a game.
     async hero(wait) {
-      stage.write('note', 'noteHit');
-      stage.pet('happy'); note.classList.add('on'); await wait(1500);
-      stage.pointer(555, 268, 10); await wait(150);
-      mark.classList.add('on'); stage.pointer(645, 275, 600); await wait(850);
-      stage.key('⌘', 'C'); await wait(350);
-      stage.pet('clapping'); stage.say(words.caught); await wait(3400);
-      stage.hush(); note.classList.remove('on'); mark.classList.remove('on'); cursor.classList.remove('on'); await wait(700);
-      stage.hop(true); await wait(650);
-      await stage.open('home'); await wait(4600);
-      stage.close(); await wait(650);
-      stage.hop(false); stage.pet('surprised'); await wait(700);
-      stage.ask(); await wait(4200);
-      stage.hush(); await wait(700);
-      stage.wing(song, 318); stage.pet('dancing'); await wait(5200);
-      stage.wing(); stage.pet('yawning'); await wait(2400);
-      stage.pet('sleeping'); await wait(3600);
+      stage.write('home', 'address');
+      stage.pet('happy'); note.classList.add('on'); await wait(1300);
+      stage.pointer(500, 268, 10); await wait(150);
+      mark.classList.add('on'); stage.pointer(640, 275, 600); await wait(800);
+      await copied(words.address, 500, 262); await wait(500);
+      note.classList.remove('on'); mark.classList.remove('on'); await wait(300);
+      stage.pointer(690, 394, 420); await wait(480); await copied('<s></s>#8CDBC7', 600, 380); await wait(500);
+      stage.pointer(465, 18); await wait(750);
+      await recall(wait); await wait(1300);
+      stage.pointer(675, 430); await wait(400);
+      stage.close(); stage.pet('surprised'); await wait(700);
+      stage.say(uk ? words.power : words.meet); await wait(4000);
+      stage.hush(); stage.far(); await wait(600);
+      cursor.classList.remove('on'); await switcher(wait, 90); await wait(1700);
+      opened.classList.remove('on'); stage.pointer(640, 330, 10); await wait(200);
+      stage.pointer(465, 18); await wait(750);
+      await stage.open('sound'); await wait(500); stage.part(420, 210, 1.5); stage.ring(16, 207, 814, 60); stage.pointer(LEFT + 535, 248); await wait(2300);
+      stage.far(); stage.pointer(LEFT + 90, 17); await wait(850);
+      cursor.classList.remove('on'); await stage.show('play'); await wait(6600);
+      stage.close(); stage.pet('dancing'); await wait(2400);
     },
     async who(wait) {
       await wait(500);
@@ -193,43 +228,44 @@ export function createMac(root, words) {
       stage.look(small() ? 1.55 : 1, MIDDLE, 120);
       stage.pointer(500, 268); await wait(650);
       mark.classList.add('on'); stage.pointer(640, 275, 600); await wait(800);
-      const copied = async (look, x, y) => { stage.key('⌘', 'C'); stage.fly(look, x, y); await wait(650); stage.pet('clapping'); };
       await copied(words.address, 500, 262); await wait(700);
       note.classList.remove('on'); mark.classList.remove('on'); await wait(300);
       for (const [look, x, y] of [[`<u></u>${words.page}`, 250, 330], ['<s></s>#8CDBC7', 600, 380], ['<em></em>', 340, 240]]) { stage.pointer(x + 90, y + 14, 420); await wait(480); await copied(look, x, y); await wait(250); }
       stage.pet('happy'); chat.classList.add('on'); await wait(1900);
       stage.pointer(465, 18); await wait(750);
-      await stage.open('clipnew'); await wait(1300);
-      stage.part(200, 250, 1.9);
-      stage.pointer(LEFT + 200, 279); await wait(850);
-      stage.ring(16, 261, 814, 36); await wait(500); stage.tap(); await stage.show('clipboard'); await wait(1300);
+      await recall(wait); await wait(1300);
       stage.pointer(560, 330); await wait(500);
       stage.close(); stage.look(small() ? 1.55 : 1, MIDDLE, 120); await wait(700);
       stage.key('⌘', 'V'); await wait(300); chat.classList.add('sent'); stage.pet('happy'); await wait(900);
       stage.say(words.pasted); await wait(3600);
     },
-    async music(wait) {
-      stage.wing(song, 318); stage.pet('listening'); await wait(2600);
-      stage.pointer(595, 230, 10); await wait(100);
-      stage.pointer(465, 18); await wait(800);
-      await stage.open('music'); await wait(700);
-      stage.part(700, 140, 1.7); stage.pointer(LEFT + 790, 108); await wait(3200);
-      const [from, to] = places[lang][who()].sound.tab;
-      stage.far(); stage.pointer(LEFT + (from + to) / 2, 52); await wait(850);
-      stage.tap(); await stage.show('sound'); await wait(700);
-      stage.part(420, 210, 1.5); stage.ring(16, 207, 814, 60); stage.pointer(LEFT + 535, 248); await wait(3200);
+    // Five minutes before a meeting: in with one click, the music down and the call up.
+    async call(wait) {
+      stage.wing(song, 318); stage.pet('dancing'); await wait(1800);
+      stage.pet('surprised'); stage.say(words.meet); await wait(3400);
+      stage.hush(); stage.pointer(595, 250, 10); await wait(200); stage.pointer(465, 18); await wait(750);
+      await stage.open('events'); await wait(900);
+      stage.part(640, 110, 1.7); stage.pointer(LEFT + 777, 92); await wait(900);
+      stage.ring(16, 72, 814, 38); await wait(500); stage.tap(); await wait(1500);
+      const [from, to] = places[lang][who()].sound.pill;
+      ring.classList.remove('on'); stage.far(); stage.pointer(LEFT + (from + to) / 2 - 20, 17); await wait(850);
+      stage.tap(); await stage.show('music'); await wait(500);
+      await mixer(wait); await wait(3600);
       stage.pointer(675, 430); await wait(600);
-      stage.close(); stage.pet('dancing'); await wait(2000);
+      stage.close(); stage.pet('listening'); await wait(2200);
     },
-    async money(wait) {
-      stage.pet('surprised'); await wait(600);
-      stage.ask(); await wait(1700);
-      stage.pointer(595, 250, 10); await wait(100); stage.pointer(412, 132); await wait(1000);
-      stage.tap(); await wait(350); stage.hush(); stage.pet('happy'); await wait(700);
-      stage.pointer(465, 18); await wait(750);
-      await stage.open('money'); stage.part(230, 210, 1.75); stage.pointer(700, 460); await wait(7500);
-      const tabTo = async (name) => { const [from, to] = places[lang][who()][name].tab; stage.far(); stage.pointer(LEFT + (from + to) / 2, 52); await wait(850); stage.tap(); await stage.show(name); stage.pointer(700, 460); stage.part(230, 210, 1.75); await wait(3000); };
-      await tabTo('goals'); await tabTo('split'); await tabTo('invest');
+    // Which window was it? ⌘Tab with pictures, then the Dock: an app's windows before the click.
+    async windows(wait) {
+      stage.look(1, MIDDLE, 300); stage.dock(true); await stage.window('list'); await wait(1500);
+      await switcher(wait); await wait(2300);
+      stage.pointer(640, 330, 10); await wait(150);
+      stage.pointer(353, 535); await wait(850);
+      // A phone's screen is taller: the panel stands over the Dock there too, and the camera comes to it.
+      const tall = DESK * screen.clientHeight / screen.clientWidth;
+      if (small()) stage.look(1.75, 353, tall);
+      await stage.panel('dock', 141, tall - 285, 424); await wait(1300);
+      stage.pointer(452, 400); await wait(900);
+      stage.tap(); stage.away(); stage.pet('happy'); if (small()) stage.look(1.5, MIDDLE, 260); await stage.window('tickets'); await wait(2900);
     },
     async ukraine(wait) {
       await wait(500);
@@ -241,18 +277,22 @@ export function createMac(root, words) {
       await stage.open('light'); await wait(1300);
       stage.part(500, 130, 1.8); stage.pointer(LEFT + 520, 140); await wait(2600);
       stage.far(); stage.pointer(LEFT + 688, 17); await wait(900);
-      stage.tap(); await stage.show('rates'); await wait(900); stage.part(620, 170, 1.8); stage.pointer(LEFT + 789, 146); await wait(3600);
+      stage.tap(); await stage.show('banks'); await wait(900); stage.part(620, 170, 1.8); stage.pointer(LEFT + 789, 146); await wait(3600);
     },
-    async friends(wait) {
+    // A friend's pet comes to play, and the games follow one another right in the island.
+    async games(wait) {
       await wait(700);
       stage.pet('surprised'); guest.classList.add('on'); setMood(guest, 'walking'); stage.wing('', 330); await wait(1500);
       setMood(guest, 'love'); stage.pet('love');
-      stage.say(words.guestLine, words.guest); await wait(3800);
-      stage.hush(); setMood(guest, 'happy'); stage.pet('dancing'); await wait(1600);
+      stage.say(words.guestLine, words.guest); await wait(3600);
+      stage.hush(); setMood(guest, 'happy'); stage.pet('dancing'); await wait(900);
       stage.pointer(595, 250, 10); await wait(100); stage.pointer(465, 18); await wait(800);
-      await stage.open('friends'); await wait(1300);
-      stage.part(250, 190, 1.8); stage.pointer(LEFT + 89, 300); await wait(900);
-      stage.tap(); stage.bits('heart', 100, 190); await wait(3000);
+      await stage.open('games'); await wait(1200);
+      const [tile, wide] = isScruff() ? [509, 156] : [427, 197];
+      stage.part(tile + wide / 2, 134, 1.8); stage.pointer(LEFT + tile + wide / 2, 134); await wait(900);
+      stage.ring(tile, 72, wide, 125); await wait(300); stage.tap(); await wait(300);
+      cursor.classList.remove('on'); stage.far(); await stage.show('play'); await wait(12600);
+      stage.close(); stage.pet('laughing'); await wait(2200);
     },
     async strike(wait) {
       roll(arcade, 'strike').then(() => { if (!cam.classList.contains('playing')) arcade.pause(); });
@@ -268,22 +308,18 @@ export function createMac(root, words) {
       arcade.classList.remove('on'); cam.classList.remove('playing'); stage.wing(); stage.near(); stage.pet('dancing'); await wait(700);
       arcade.pause(); stage.say(words.won); await wait(3800);
     },
-    async evening(wait) {
-      await scenes.music(wait);
-      stage.reset(); await wait(600);
-      await scenes.friends(wait);
-    },
   };
   // The day goes by on the Mac as well: what each scene finds in the sky and on the clock.
-  const hours = { who: ['morning', '08:30'], copy: uk ? ['day', '11:20'] : ['day', '10:15'], money: uk ? ['day', '14:00'] : ['dusk', '16:40'], music: ['day', '13:00'], ukraine: ['dusk', '17:30'], evening: ['night', '20:30'], friends: ['night', '20:30'], strike: ['night', '22:00'] };
+  const hours = { ukraine: ['day', '10:30'], copy: uk ? ['day', '12:15'] : ['day', '10:15'], call: uk ? ['day', '14:00'] : ['day', '13:00'], windows: uk ? ['day', '13:00'] : ['day', '11:30'], who: ['dusk', '17:30'], games: ['night', '20:30'], strike: ['night', '22:00'] };
   // With «reduce motion» a step is one picture: what its scene comes to.
-  const poses = { hero: 'home', who: 'pet', copy: 'clipboard', music: 'music', evening: 'music', money: 'money', strike: 'games', ukraine: 'light', friends: 'friends' };
+  const poses = { hero: 'clipboard', call: 'sound', who: 'pet', copy: 'clipboard', windows: 'actions', games: 'games', strike: 'games', ukraine: 'light' };
 
   async function play(name) {
     const mine = ++run;
     scene = name;
     stage.time(...(hours[name] || ['night', '']));
     stage.reset();
+    if (still && name === 'windows') { stage.far(); stage.dock(true); await stage.panel('switcher2', 33, 185, 864); return; }
     if (still) { await stage.show(poses[name]); if (mine === run) { stage.far(); cam.classList.add('opened'); island.classList.add('is-open'); } return; }
     const wait = (ms) => new Promise((go, stop) => setTimeout(() => {
       const on = () => (mine !== run ? stop(new Error('cut')) : document.hidden ? setTimeout(on, 400) : go());
@@ -299,7 +335,7 @@ export function createMac(root, words) {
     if (visiting) return;
     visiting = true; run++;
     const name = poses[scene];
-    [note, chat, arcade, mark, keys, cursor, glow].forEach((part) => part.classList.remove('on'));
+    [bar, panel, opened, note, chat, arcade, mark, keys, cursor, glow].forEach((part) => part.classList.remove('on'));
     arcade.pause(); cam.classList.remove('playing'); stage.wing();
     stage.big('happy');
     if (scene === 'hero') stage.hop(true);
