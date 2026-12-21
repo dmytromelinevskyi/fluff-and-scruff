@@ -1,5 +1,5 @@
 import { startPets, setMood, dressAll, burst, isScruff, still } from './pets.js';
-import { createMac, shotURL, ready } from './mac.js';
+import { createMac, shotURL, films, roll, ready } from './mac.js';
 import { createGame } from './game.js';
 
 // What is said aloud, by whoever is here now: words.price is Fluff's or Scruff's.
@@ -235,18 +235,24 @@ measure(); travel();
 })();
 
 // ---- Look closer ----
-const chips = $$('.chips button'), lists = $$('.items'), closer = $('.closer-island img'), frame = $('.closer-screen'), caption = $('.closer figcaption');
+const chips = $$('.chips button'), lists = $$('.items'), closer = $('.closer-island img'), reel = $('.closer-island video'), frame = $('.closer-screen'), caption = $('.closer figcaption');
+// These have a window of their own, the rest are tabs of the island.
+const WINDOWS = ['film', 'recap', 'command', 'address'];
 let picked = 0;
 function pick(button, moved = true) {
   const turn = ++picked, words = $('em', button), next = new Image();
   $$('.items button').forEach((other) => (other === button ? other.setAttribute('aria-current', 'true') : other.removeAttribute('aria-current')));
-  closer.classList.add('off');
-  next.src = shotURL(button.dataset.shot);
+  const name = button.dataset.shot;
+  closer.classList.add('off'); reel.classList.remove('on'); reel.pause();
+  next.src = shotURL(name);
   ready(next).then(() => {
     if (turn !== picked) return;
     closer.src = next.src; closer.alt = ($(isScruff() ? '.drunk' : '.sober', words) || words).textContent; caption.innerHTML = words.innerHTML;
     // The game takes the whole screen, not the island.
-    frame.classList.toggle('full', button.dataset.shot === 'strike');
+    frame.classList.toggle('full', name === 'strike');
+    frame.classList.toggle('window-shot', WINDOWS.includes(name));
+    // A film rolls over its still picture, but only for who asked: not on the page's own start.
+    if (moved && !still && films.includes(name)) roll(reel, name).then(() => { if (turn === picked) reel.classList.add('on'); else reel.pause(); });
     if (moved) frame.scrollLeft = 0;
     closer.classList.remove('off');
   });

@@ -8,7 +8,7 @@ export const named = [
   ['the switch in the header', /^(Пухлик|Бухлик|Fluff|Scruff)$/g, 'it has to say who the other one is'],
   ['games', /Пухлодесант\S*|Пухлоліт\S*|Fluff Strike|Fluff Flight/g, 'names of games'],
   ['fluffies', /пушинк\S*|fluffies/gi, 'the money of the app, the same for both'],
-  ['the 18+ section and its question', /Зараз буде Бухлик\.|Here comes Scruff\.|і Пухлик стане Бухликом.*|Fluff turns into Scruff.*|Пухлика повертають.*|bring Fluff back.*|Хто такий Бухлик\?|Who is Scruff\?/g, 'Fluff’s site warns about Scruff there'],
+  ['the 18+ section and its question', /милий Пухлик стає Бухликом.*|turns sweet Fluff into Scruff.*|Пухлика повертають.*|bring Fluff back.*|Хто такий Бухлик\?|Who is Scruff\?/g, 'Fluff’s site warns about Scruff there'],
   ['«So who is Fluff?»', /А хто тоді Пухлик\?|So who is Fluff\?/g, 'Scruff answers about himself, only sober'],
   ['a friend’s pet', /Пухлик друга/g, 'the friend’s one is a Fluff, whoever yours is'],
   ['back to Fluff', /я знову Пухлик|I’m Fluff again/g, 'what he says when he is back'],

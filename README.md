@@ -8,3 +8,5 @@ App releases: https://github.com/dmytromelinevskyi/fluff-and-scruff-releases
 `node check.mjs` finds what is left of Fluff in Scruff's mode: texts without a twin, missing pictures, dead anchors. The exceptions stand there and in `js/leftovers.js` by name. On an open page: `(await import('/js/leftovers.js')).default()`.
 
 `node tools/shots.mjs [name…]` draws the pictures of the tabs anew with the app's debug build (`swift build` in the app's folder next to this one) and measures where their buttons stand (`js/places.js`).
+
+`node tools/films.mjs [money|strike] [uk|en] [fluff|scruff]` films the moving scenes in the app, frame by frame (`assets/films`, needs ffmpeg).

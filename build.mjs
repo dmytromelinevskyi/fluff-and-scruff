@@ -11,8 +11,8 @@ const jar = 'https://send.monobank.ua/jar/3Ww1VTnsvM';
 const releases = 'https://github.com/dmytromelinevskyi/fluff-and-scruff-releases/releases';
 const stamp = (file) => `${file}?v=${createHash('sha1').update(readFileSync(new URL(file, import.meta.url))).digest('hex').slice(0, 8)}`;
 // Browsers keep files for a while: a new script next to yesterday's one would break the page, so every module and the tabs' pictures carry a version.
-const modules = JSON.stringify({ imports: Object.fromEntries(['mac', 'pets', 'game', 'places'].map((name) => [`./js/${name}.js`, `./${stamp(`js/${name}.js`)}`])) });
-const pictures = readdirSync(new URL('assets/tabs/', import.meta.url)).reduce((sum, file) => sum.update(readFileSync(new URL(`assets/tabs/${file}`, import.meta.url))), createHash('sha1')).digest('hex').slice(0, 8);
+const modules = JSON.stringify({ imports: Object.fromEntries(['mac', 'drop', 'pets', 'game', 'places'].map((name) => [`./js/${name}.js`, `./${stamp(`js/${name}.js`)}`])) });
+const pictures = ['tabs', 'films'].flatMap((folder) => readdirSync(new URL(`assets/${folder}/`, import.meta.url)).map((file) => `assets/${folder}/${file}`)).reduce((sum, file) => sum.update(readFileSync(new URL(file, import.meta.url))), createHash('sha1')).digest('hex').slice(0, 8);
 const esc = (text) => `${text}`.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 // A text both of them say in their own words: both are on the page, and html.scruff picks which one shows.
@@ -66,6 +66,7 @@ const mac = (t) => `
   <div class="lid"><div class="screen"><div class="cam"><i class="sun" aria-hidden="true"></i>
     <div class="menubar" aria-hidden="true"><b>${t.js.you}</b>${t.js.menu.map((item) => `<span>${item}</span>`).join('')}<time data-clock>14:15</time></div>
     <div class="window pad" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span>${t.js.noteTitle}</span></div><p>${t.js.note}<mark>${t.js.noteHit}</mark></p></div>
+    <div class="window chat" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span>${t.js.guest}</span></div><p class="theirs"></p><p class="mine"></p></div>
     <div class="keys" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true"></div>
     <div class="island" data-island>
@@ -73,9 +74,16 @@ const mac = (t) => `
         <span class="left">${pet('idle', ' data-mac-pet')}<i class="pet guest" data-mood="walking" data-who="kitty"></i></span>
         <span class="right"></span>
       </div>
-      <div class="open"><img class="shot a" alt="" width="${WIDTH * 2}" height="${HEIGHT * 2}"><img class="shot b" alt="" width="${WIDTH * 2}" height="${HEIGHT * 2}">${pet('happy', ' data-open-pet')}<i class="ring"></i></div>
+      <div class="open"><img class="shot a" alt="" width="${WIDTH * 2}" height="${HEIGHT * 2}"><img class="shot b" alt="" width="${WIDTH * 2}" height="${HEIGHT * 2}"><video class="film" muted loop playsinline preload="none" disableremoteplayback></video>${pet('happy', ' data-open-pet')}<i class="ring"></i></div>
     </div>
-    <div class="drop" aria-hidden="true"><svg class="neck" viewBox="0 0 64 16"><path d="M0 0H64C54 0 46 3 46 8S54 16 64 16H0C10 16 18 13 18 8S10 0 0 0Z"/></svg><div class="words"><small></small><p></p></div></div>
+    <div class="drop" aria-hidden="true"><svg viewBox="0 0 930 573"><defs>
+      <linearGradient id="ground" class="ground" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+      <linearGradient id="fade" class="fade" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <radialGradient id="light" gradientUnits="userSpaceOnUse"><stop class="near"/><stop class="half" offset="0.5"/><stop class="none" offset="1"/></radialGradient>
+      <mask id="rise" maskUnits="userSpaceOnUse" x="-500" y="0" width="1000" height="400"><rect x="-500" width="1000" height="400" fill="url(#fade)"/></mask>
+      <clipPath id="below"><rect x="-500" width="1000" height="400"/></clipPath></defs>
+      <g><g class="halo" clip-path="url(#below)"><path class="outline wide"/><path class="outline mid"/><path class="outline thin"/></g><path class="outline body"/><path class="outline lit" fill="url(#ground)"/><path class="outline warm" fill="url(#light)" mask="url(#rise)"/></g></svg><div class="words"></div></div>
+    <video class="arcade" muted loop playsinline preload="none" disableremoteplayback aria-hidden="true"></video>
     <div class="flash" aria-hidden="true"></div>
     <svg class="cursor" viewBox="0 0 24 34" aria-hidden="true"><path d="M2 2v25l6-6 4.4 10.2 4.8-2L12.8 19H21z"/></svg>
   </div></div></div>
@@ -185,7 +193,7 @@ ${t.steps.map((step, index) => `  <section class="step" id="${step.id}" data-sce
       <div class="chips" role="tablist">${t.look.groups.map(([name], index) => `<button type="button" role="tab" id="chip-${index}" aria-controls="group-${index}" aria-selected="${!index}">${name}</button>`).join('')}</div>
       ${t.look.groups.map(([, items], index) => `<ol class="items" role="tabpanel" id="group-${index}" aria-labelledby="chip-${index}"${index ? ' hidden' : ''}>${items.map(([shot, text], row) => `<li><button type="button" data-shot="${shot}"${!index && !row ? ' aria-current="true"' : ''}><span>${String(row + 1).padStart(2, '0')}</span><em>${text}</em></button></li>`).join('')}</ol>`).join('\n      ')}
     </div>
-    <figure class="closer"><div class="closer-screen"><div class="closer-island"><img src="assets/tabs/home-${t.lang}.webp?v=${pictures}"${attrs({ alt: t.look.groups[0][1][0][1] })} width="${WIDTH * 2}" height="${HEIGHT * 2}" loading="lazy"></div></div><figcaption>${t.look.groups[0][1][0][1]}</figcaption></figure>
+    <figure class="closer"><div class="closer-screen"><div class="closer-island"><img src="assets/tabs/home-${t.lang}.webp?v=${pictures}"${attrs({ alt: t.look.groups[0][1][0][1] })} width="${WIDTH * 2}" height="${HEIGHT * 2}" loading="lazy"><video muted loop playsinline preload="none" disableremoteplayback></video></div></div><figcaption>${t.look.groups[0][1][0][1]}</figcaption></figure>
   </div>
 </section>
 

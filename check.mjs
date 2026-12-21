@@ -4,7 +4,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import * as sober from './src/strings.mjs';
 import * as drunk from './src/scruff.mjs';
-import { shots } from './tools/list.mjs';
+import { shots, films } from './tools/list.mjs';
 import { named, FLUFF, SCRUFF, allowed } from './js/leftovers.js';
 
 // Texts that are the same in both moods, by their place in src/strings.mjs, and why.
@@ -24,7 +24,7 @@ const same = [
   [/^faq\.list\.\d\.0$/, 'plain questions'],
   [/^game\.label$/, 'how to play, for screen readers'],
   [/^game\.best$|^price\.terminal$|^footer\.(releases|nav)$/, 'plain labels'],
-  [/^js\.(note|noteTitle|waiting|guest)$|^js\.menu\.\d$/, 'the made-up Mac: its menu, a note, a friend’s cat'],
+  [/^js\.(note|noteTitle|guest|home|page)$|^js\.ask\.(title|sum|place|no)$|^js\.menu\.\d$/, 'the made-up Mac: its menu, a note, a friend’s cat, a payment'],
 ];
 
 const troubles = [];
@@ -56,6 +56,7 @@ for (const name of Object.keys(shots)) for (const lang of ['uk', 'en']) for (con
   const file = `assets/tabs/${name}-${lang}${mode}.webp`;
   if (!existsSync(file)) wrong(`no picture ${file}`);
 }
+for (const name of Object.keys(films)) for (const lang of ['uk', 'en']) for (const mode of ['', '-scruff']) if (!existsSync(`assets/films/${name}-${lang}${mode}.mp4`)) wrong(`no film ${name}-${lang}${mode}`);
 const twins = Object.keys(shots).flatMap((name) => ['uk', 'en'].map((lang) => [name, lang])).filter(([name, lang]) => existsSync(`assets/tabs/${name}-${lang}-scruff.webp`) && readFileSync(`assets/tabs/${name}-${lang}.webp`).equals(readFileSync(`assets/tabs/${name}-${lang}-scruff.webp`)));
 twins.forEach(([name, lang]) => wrong(`${name}-${lang}: Scruff’s picture is Fluff’s one`));
 for (const shot of ['uk', 'en'].flatMap((lang) => sober[lang].look.groups.flatMap(([, items]) => items.map(([name]) => name)))) if (!shots[shot]) wrong(`the gallery asks for a picture nobody makes: ${shot}`);

@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { shots, WIDTH } from './list.mjs';
+import { shots, stage, WIDTH } from './list.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const app = process.env.FLUFF_APP || join(root, '../Fluff-and-Scruff/.build/debug/FluffAndScruff');
@@ -23,10 +23,7 @@ for (const [name, shot] of Object.entries(shots)) {
 }
 async function draw({ name, shot, lang, who }) {
   const file = `${name}-${lang}${who === 'scruff' ? '-scruff' : ''}`, png = join(folder, `${file}.png`);
-  await run(app, ['--render-island', png, shot.tab], {
-    FLUFF_LANG: lang, FLUFF_RENDER_DEMO: '1', FLUFF_RENDER_NOTCH: '185', FLUFF_RENDER_CAMERA: '1', FLUFF_RENDER_ACCENT: who === 'scruff' ? 'lemon' : 'mint',
-    ...(who === 'scruff' ? { FLUFF_SCRUFF: '1' } : { FLUFF_RENDER_PET: 'fluff' }), ...shot.env,
-  });
+  await run(app, shot.flag ? [shot.flag, png, ...shot.after(lang, who)] : ['--render-island', png, shot.tab], { ...stage(lang, who), ...shot.env });
   const crop = shot.crop ? ['-crop', ...shot.crop.map(String)] : [];
   await run('cwebp', ['-quiet', '-q', '88', '-m', '6', '-sharp_yuv', ...crop, png, '-o', join(root, 'assets/tabs', `${file}.webp`)]);
 }
@@ -48,7 +45,7 @@ function row(pixels, y, fits) {
   return from < 0 || to - from < 40 ? null : [Math.floor(from / 2), Math.ceil(to / 2)];
 }
 for (const { name, shot, lang, who } of jobs) {
-  if (shot.crop) continue;
+  if (shot.crop || shot.flag) continue;
   const png = join(root, 'assets/tabs', `${name}-${lang}${who === 'scruff' ? '-scruff' : ''}.webp`);
   const pixels = execFileSync('ffmpeg', ['-v', 'error', '-i', png, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1e9 });
   const pill = row(pixels, 5, (r, g, b) => Math.max(r, g, b) > 140 && Math.max(r, g, b) - Math.min(r, g, b) > 25);

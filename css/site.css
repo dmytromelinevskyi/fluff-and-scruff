@@ -197,6 +197,11 @@ html.scruff .sober { display: none; }
 .window .dots i + i { background: #f4bf4f; } .window .dots i + i + i { background: #61c554; }
 .window .dots span { margin: 0 auto; translate: calc(-24 * var(--u)) 0; }
 .window p { padding: calc(20 * var(--u)) calc(18 * var(--u)) calc(34 * var(--u)); font-size: calc(17 * var(--u)); line-height: 1.5; }
+/* A friend asks, and what was copied long ago goes in. */
+.window.chat { left: calc(280 * var(--u)); top: calc(215 * var(--u)); width: calc(370 * var(--u)); padding-bottom: calc(16 * var(--u)); display: flow-root; background: #fff; }
+.window.chat p { clear: both; width: fit-content; max-width: 78%; margin: calc(12 * var(--u)) calc(14 * var(--u)) 0; padding: calc(8 * var(--u)) calc(13 * var(--u)); border-radius: calc(16 * var(--u)); background: #e9e9ee; font-size: calc(15 * var(--u)); line-height: 1.35; }
+.window.chat .mine { float: right; background: #2f7de1; color: #fff; opacity: 0; transform: translateY(calc(10 * var(--u))) scale(0.9); }
+.window.chat.sent .mine { opacity: 1; transform: none; transition: opacity 0.2s, transform 0.5s var(--spring); }
 .window mark { color: inherit; background: linear-gradient(#9fd0f5, #9fd0f5) 0 0 / 0% 100% no-repeat; }
 .window mark.on { background-size: 100% 100%; transition: background-size 0.6s linear; }
 .keys { position: absolute; left: 50%; bottom: calc(44 * var(--u)); translate: -50% 0; display: flex; gap: calc(7 * var(--u)); opacity: 0; transition: opacity 0.2s; }
@@ -231,14 +236,50 @@ html.scruff .sober { display: none; }
 .glow { position: absolute; left: 50%; top: 0; translate: -50% 0; width: calc(281 * var(--u)); height: calc(32 * var(--u)); border-radius: 0 0 calc(12 * var(--u)) calc(12 * var(--u)); opacity: 0; transition: opacity 0.5s, background 0.5s; background: var(--c, #ff2626); filter: blur(calc(14 * var(--u))); }
 .glow.on { opacity: 1; animation: pulse 1.5s ease-in-out infinite alternate; }
 @keyframes pulse { to { opacity: 0.45; } }
-.drop { --at: 168; position: absolute; left: calc(var(--at) * 1px); top: calc(45 * var(--u)); left: calc((465 - var(--iw, 281) / 2 - 34) * var(--u)); background: #000; color: #fff; border-radius: calc(19 * var(--u)); padding: calc(8 * var(--u)) calc(17 * var(--u)) calc(10 * var(--u)); min-width: calc(140 * var(--u)); transform-origin: calc(80 * var(--u)) calc(-14 * var(--u)); transform: scale(0.16, 0); opacity: 0; transition: transform 0.28s var(--ease), opacity 0.12s 0.14s; width: max-content; max-width: calc(400 * var(--u)); z-index: 1; }
-.drop.on { transform: none; opacity: 1; transition: transform 0.75s var(--spring), opacity 0.08s; }
-.drop small { font-size: calc(12 * var(--u)); color: #9a9d9b; }
-.drop p { font-size: calc(14.5 * var(--u)); font-weight: 600; line-height: 1.32; }
-/* The neck hangs from the straight part of the island's edge, past the rounded corner. */
-.drop .neck { position: absolute; left: calc(48 * var(--u)); top: calc(-14 * var(--u)); width: calc(64 * var(--u)); height: calc(16 * var(--u)); fill: #000; }
-.drop.alarm { box-shadow: 0 0 0 calc(2 * var(--u)) #ff5b52; background: linear-gradient(#000, #45100f); }
-.drop.calm { box-shadow: 0 0 0 calc(2 * var(--u)) #4fcf7f; background: linear-gradient(#000, #0f3a20); }
+/* The app's own films: the money room in the island, Fluff Strike over the whole screen. */
+.film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: 0; }
+.film.on { opacity: 1; }
+.arcade { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0; transition: opacity 0.35s; }
+.arcade.on { opacity: 1; }
+.playing .closed { opacity: 0; transition-delay: 0s; }
+/* What is copied flies up into the notch. */
+.thing { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: calc(7 * var(--u)); padding: calc(8 * var(--u)) calc(13 * var(--u)); border-radius: calc(11 * var(--u)); background: #fff; color: #1b1f1e; font-size: calc(17 * var(--u)); font-weight: 600; white-space: nowrap; box-shadow: 0 calc(8 * var(--u)) calc(22 * var(--u)) rgb(0 0 0 / 0.28); animation: fly 1.15s cubic-bezier(0.5, 0, 0.3, 1) forwards; }
+@keyframes fly {
+  0% { transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u))) scale(0.6); opacity: 0; }
+  18% { transform: translate(calc(var(--x) * var(--u)), calc((var(--y) - 6) * var(--u))) scale(1.06); opacity: 1; }
+  38% { transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u))); opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translate(calc(var(--to) * var(--u) - 50%), calc(16 * var(--u) - 50%)) scale(0.12); opacity: 0; }
+}
+.thing u { width: calc(14 * var(--u)); aspect-ratio: 1; border-radius: 50%; background: #2f7de1; }
+.thing s { width: calc(20 * var(--u)); aspect-ratio: 1; border-radius: calc(6 * var(--u)); background: #8cdbc7; }
+.thing em { width: calc(150 * var(--u)); height: calc(94 * var(--u)); margin: calc(-3 * var(--u)) calc(-8 * var(--u)); border-radius: calc(6 * var(--u)); background: linear-gradient(#262049, #5a3a7a 45%, #c96a78 80%, #eda06e); }
+/* The drop: js/drop.js draws it, as the app does. */
+.drop { position: absolute; left: 0; top: 0; width: calc(930 * var(--u)); height: calc(573 * var(--u)); z-index: 1; pointer-events: none; visibility: hidden; color: #fff; }
+.drop.on { visibility: visible; }
+.drop > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.drop .near { stop-color: var(--tint); stop-opacity: 0.2; }
+.drop .half { stop-color: var(--tint); stop-opacity: 0.06; }
+.drop .none { stop-color: var(--tint); stop-opacity: 0; }
+.drop.alarm .near { stop-opacity: 0.75; }
+.drop.alarm .half { stop-opacity: 0.3; }
+.halo path { fill: none; stroke: var(--tint); animation: siren 0.55s ease-in-out infinite alternate; }
+.halo .thin { stroke-width: 3; filter: blur(1px); }
+.halo .mid { stroke-width: 8; stroke-opacity: 0.8; filter: blur(4px); }
+.halo .wide { stroke-width: 14; stroke-opacity: 0.5; filter: blur(8px); }
+.drop:not(.alarm) .halo { display: none; }
+@keyframes siren { from { opacity: 0.5; } }
+.drop .words { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: calc(12 * var(--u)); width: max-content; max-width: calc(380 * var(--u)); padding: calc(11 * var(--u)) calc(16 * var(--u)); }
+.drop small { display: block; font-size: calc(11.5 * var(--u)); font-weight: 500; line-height: 1.25; color: #9a9d9b; }
+.drop p { margin-top: calc(2 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 600; line-height: 1.26; }
+.drop .warn { flex: none; width: calc(24 * var(--u)); }
+.drop .bubble { flex: none; width: calc(20 * var(--u)); }
+.drop .hamster { flex: none; width: calc(64 * var(--u)); aspect-ratio: 1; margin-left: calc(-4 * var(--u)); background: url(../assets/pets/hamster.webp) center / contain no-repeat; image-rendering: pixelated; }
+.ask { width: calc(262 * var(--u)); }
+.ask p { display: flex; justify-content: space-between; margin: calc(3 * var(--u)) 0; font-size: calc(15 * var(--u)); }
+.ask div { display: flex; gap: calc(8 * var(--u)); margin-top: calc(8 * var(--u)); }
+.ask b { padding: calc(6 * var(--u)) calc(12 * var(--u)); border-radius: calc(14 * var(--u)); background: #2b2b2b; font-size: calc(12.5 * var(--u)); font-weight: 600; }
+.ask b:first-child { background: var(--hot); color: #04110d; }
 .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5; }
 .flash.on { animation: flash 0.5s; }
 @keyframes flash { 10% { opacity: 0.85; } }
@@ -272,11 +313,17 @@ html.scruff .look .line.hot { color: oklch(52% 0.12 65); }
 .items [aria-current] { font-weight: 700; padding-left: 10px; }
 .closer-screen { border-radius: 22px; overflow: hidden; box-shadow: 0 30px 70px oklch(30% 0.05 172 / 0.28); background: linear-gradient(#1d3350, #42567a 45%, #a8848b 80%, #e0a883); padding: 0 3.5% 13%; }
 .closer-island { position: relative; border-radius: 0 0 26px 26px; overflow: hidden; background: #000; aspect-ratio: 846 / 342; }
+.closer-island video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.18s; }
+.closer-island video.on { opacity: 1; }
 .closer-island img { width: 100%; height: auto; transition: opacity 0.18s; }
 .closer-island img.off { opacity: 0; }
 .closer-screen.full { padding: 0; aspect-ratio: 1.976; }
 .full .closer-island { border-radius: 0; aspect-ratio: auto; height: 100%; }
 .full img { height: 100%; object-fit: cover; object-position: 50% 78%; }
+/* A window of its own, not a tab of the island. */
+.closer-screen.window-shot { position: relative; padding: 0; aspect-ratio: 1.42; }
+.window-shot .closer-island { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; aspect-ratio: auto; border-radius: 0; background: none; }
+.window-shot .closer-island img { width: auto; height: auto; max-width: 88%; max-height: 90%; border-radius: 14px; filter: drop-shadow(0 18px 34px rgb(0 0 0 / 0.4)); }
 .closer figcaption { margin-top: 16px; text-align: center; font-weight: 600; font-size: 15px; }
 
 /* ---- The rest ---- */
@@ -359,7 +406,7 @@ html.scruff:lang(en) .wordmark { --wide: 3.23; }
   .wrap { padding: 0 20px; }
   .rail, .scroll, .trail { display: none; }
   .wordmark { font-size: calc((100vw - 40px) / var(--wide)); }
-  .journey { --cap: clamp(196px, 27svh, 240px); }
+  .journey { --cap: clamp(236px, 32svh, 268px); }
   .stage { grid-area: 2 / 1 / span calc(var(--n) - 1) / 2; }
   .mac { --scroll: 1 !important; }
   .star { display: none; }
@@ -418,6 +465,7 @@ html.scruff:lang(en) .wordmark { --wide: 3.23; }
   .closer-screen.full { aspect-ratio: auto; }
   .full .closer-island { width: 100%; height: 285px; margin: 0; }
   .full img { object-position: 0 78%; }
+  .window-shot .closer-island { width: auto; margin: 0; }
   /* The list right below says the same. */
   .closer figcaption { display: none; }
   .lang { margin-left: 0; }
