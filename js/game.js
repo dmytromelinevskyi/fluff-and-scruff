@@ -6,15 +6,19 @@ export function createGame(root, onEnd) {
   const scoreText = root.querySelector('[data-score]'), bestText = root.querySelector('[data-best]');
   const load = (src) => { const image = new Image(); image.src = src; return image; };
   const cacti = [[22, 28], [30, 32], [40, 42]].map(([height]) => load(`assets/pets/cactus-${height}.webp`));
-  const invite = matchMedia('(hover: none)').matches ? canvas.dataset.touch : canvas.dataset.start;
+  const invite = () => (matchMedia('(hover: none)').matches ? canvas.dataset.touch : canvas.dataset.start);
   const PET = 64, GROUND = 16;
   let width = 400, height = 130, scale = 2, state = 'wait', pet = { y: 0, v: 0 }, things = [], speed = 0, way = 0, next = 0, last = 0, frame = 0, seen = false;
   let best = +(localStorage.getItem('fluffJumps') || 0);
   const strips = {};
-  const dress = () => ['walking', 'happy', 'dizzy', 'idle'].forEach((mood) => { const who = isScruff() ? 'scruff' : 'fluff'; preload(who, mood).then((image) => { strips[mood] = image; }); });
+  const speak = () => { banner.textContent = state === 'run' ? '' : state === 'over' ? canvas.dataset.over : invite(); };
+  const dress = () => {
+    const who = isScruff() ? 'scruff' : 'fluff';
+    ['walking', 'happy', 'dizzy', 'idle'].forEach((mood) => preload(who, mood).then((image) => { if ((who === 'scruff') === isScruff()) strips[mood] = image; }));
+    speak();
+  };
   dress();
   bestText.textContent = best;
-  banner.textContent = invite;
 
   function size() {
     scale = root.clientWidth < 600 ? 1.5 : 2;
@@ -44,7 +48,7 @@ export function createGame(root, onEnd) {
     const px = width * 0.16 + 32;
     if (things.some(({ x, image }) => { const w = image.width * 0.3, middle = x + image.width / 2; return Math.abs(middle - px) < w / 2 + 14 && pet.y < image.height * 0.82 - 4; })) {
       state = 'over'; last = performance.now();
-      banner.textContent = canvas.dataset.over;
+      speak();
       if (points > best) { best = points; localStorage.setItem('fluffJumps', best); bestText.textContent = best; }
       onEnd?.(points);
     }
@@ -83,7 +87,7 @@ export function createGame(root, onEnd) {
     const on = entry.isIntersecting;
     if (on && !seen) { seen = true; before = performance.now(); requestAnimationFrame(loop); }
     seen = on;
-    if (!on && state === 'run') { state = 'wait'; things = []; pet.y = 0; banner.textContent = invite; }
+    if (!on && state === 'run') { state = 'wait'; things = []; pet.y = 0; speak(); }
   }, { threshold: 0.2 }).observe(root);
   root.addEventListener('pointerdown', (event) => { event.preventDefault(); canvas.focus({ preventScroll: true }); press(); });
   canvas.addEventListener('keydown', (event) => { if ([' ', 'ArrowUp', 'Enter'].includes(event.key)) { event.preventDefault(); if (!event.repeat) press(); } });

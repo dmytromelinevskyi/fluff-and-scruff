@@ -1,0 +1,28 @@
+// What the site shows of the app: the island's tab and the made-up state of it (`FLUFF_RENDER_…`, see the app's CLAUDE.md).
+export const WIDTH = 846, HEIGHT = 342;
+export const shots = {
+  home: { tab: 'home', env: { FLUFF_RENDER_TRACK: '1' } },
+  pet: { tab: 'pet' },
+  petbare: { tab: 'pet', env: { FLUFF_RENDER_BARE: '1' } },
+  wardrobe: { tab: 'wardrobe' },
+  levels: { tab: 'levels' },
+  games: { tab: 'games' },
+  strike: { tab: 'games', env: { FLUFF_RENDER_GAME: 'strike', FLUFF_RENDER_FULL: '1' }, crop: [684, 330, 2032, 1270] },
+  friends: { tab: 'friends', env: { FLUFF_RENDER_FRIENDS: '1' } },
+  music: { tab: 'music', env: { FLUFF_RENDER_TRACK: '1' } },
+  timer: { tab: 'timer' },
+  pomodoro: { tab: 'timer', env: { FLUFF_RENDER_TIMER: 'work' } },
+  events: { tab: 'clock' },
+  clipboard: { tab: 'clipboard' },
+  shelf: { tab: 'shelf' },
+  notes: { tab: 'notes' },
+  cards: { tab: 'vaultCards', env: { FLUFF_RENDER_VAULT: '1' } },
+  mac: { tab: 'mac' },
+  power: { tab: 'power', env: { FLUFF_RENDER_STATION: '1' } },
+  actions: { tab: 'actions' },
+  devices: { tab: 'devices' },
+  notifications: { tab: 'notifications' },
+  claude: { tab: 'claude' },
+  light: { tab: 'light', env: { FLUFF_RENDER_LIGHT: 'day' }, langs: ['uk', 'en'] },
+  rates: { tab: 'rates' },
+};

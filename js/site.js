@@ -1,8 +1,10 @@
 import { startPets, setMood, dressAll, burst, isScruff, still } from './pets.js';
-import { createMac } from './mac.js';
+import { createMac, shotURL, ready } from './mac.js';
 import { createGame } from './game.js';
 
-const words = JSON.parse(document.getElementById('words').textContent);
+// What is said aloud, by whoever is here now: words.price is Fluff's or Scruff's.
+const spoken = JSON.parse(document.getElementById('words').textContent);
+const words = new Proxy({}, { get: (_, key) => spoken[isScruff() ? 'scruff' : 'fluff'][key] });
 const html = document.documentElement;
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -10,17 +12,27 @@ const wide = matchMedia('(min-width: 1081px)');
 
 startPets();
 
-// ---- A phone can't open a Mac app: there the buttons send the link on ----
-const handheld = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-html.classList.toggle('phone', handheld);
-async function pass(button) {
-  const { phone, link } = words, label = $('[data-phone]', button);
-  if (navigator.share) { try { await navigator.share({ title: document.title, url: link }); return; } catch (error) { if (error.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(link); } catch { return; }
-  label.textContent = phone.copied;
-  setTimeout(() => { label.textContent = label.dataset.phone; }, 2200);
+// Attributes hold one text at a time: the build keeps both in data-twin.
+const twins = $$('[data-twin]').map((element) => [element, JSON.parse(element.dataset.twin)]);
+function swap() {
+  const on = isScruff();
+  twins.forEach(([element, list]) => Object.entries(list).forEach(([name, texts]) => element.setAttribute(name, texts[+on])));
+  $$('.who button').forEach((button) => button.setAttribute('aria-pressed', (button.dataset.turn === 'scruff') === on));
+  document.title = words.title;
 }
-if (handheld) $$('[data-download]').forEach((button) => { $('[data-phone]', button).textContent = $('[data-phone]', button).dataset.phone; button.removeAttribute('data-download'); button.href = '#'; button.addEventListener('click', (event) => { event.preventDefault(); pass(button); }); });
+swap();
+
+// ---- A phone can't open a Mac app: there the buttons send the link on ----
+const handheld = html.classList.contains('phone');
+async function pass(button) {
+  if (navigator.share) { try { await navigator.share({ title: document.title, url: words.link }); return; } catch (error) { if (error.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(words.link); } catch { return; }
+  const label = $('.for-phone', button), before = label.innerHTML;
+  if (label.dataset.busy) return;
+  label.textContent = words.sent; label.dataset.busy = 1;
+  setTimeout(() => { label.innerHTML = before; delete label.dataset.busy; }, 2200);
+}
+if (handheld) $$('[data-download]').forEach((button) => { button.removeAttribute('data-download'); button.href = '#'; button.addEventListener('click', (event) => { event.preventDefault(); pass(button); }); });
 
 // ---- Fluff in the header: the site's own ----
 const nest = $('.nest-pet'), fluff = $('[data-site-pet]'), say = $('.say');
@@ -28,7 +40,7 @@ let mood = 0, quiet = 0, asleep = false;
 const rest = () => (asleep ? 'sleeping' : 'idle');
 function act(name, ms = 2200) { setMood(fluff, name); clearTimeout(mood); mood = setTimeout(() => setMood(fluff, rest()), ms); }
 function tell(text, ms = 3600) {
-  $('small', say).textContent = isScruff() ? words.scruff : words.you;
+  $('small', say).textContent = words.you;
   $('p', say).textContent = text;
   say.classList.add('on');
   clearTimeout(quiet);
@@ -40,7 +52,7 @@ let pets = 0, petsFade = 0;
 function stroke(x, y, element) {
   pets++; clearTimeout(petsFade); petsFade = setTimeout(() => { pets = 0; }, 4000);
   const show = (name) => (element ? (setMood(element, name), clearTimeout(element.t), (element.t = setTimeout(() => setMood(element, 'idle'), 1800))) : act(name));
-  if (isScruff()) { show(pets % 3 ? 'angry' : 'burping'); burst('beer', x, y, 4); tell(words.scruffPet[(pets - 1) % words.scruffPet.length]); return; }
+  if (isScruff()) { show(pets % 3 ? 'angry' : 'burping'); burst('beer', x, y, 4); tell(pets > 9 ? words.angry : pets === 6 ? words.enough : words.pet[(pets - 1) % words.pet.length]); return; }
   if (pets > 9) { show('angry'); tell(words.angry); return; }
   show(pets > 5 ? 'laughing' : 'love'); burst('heart', x, y, 5);
   if (pets === 6) tell(words.enough);
@@ -57,14 +69,14 @@ addEventListener('copy', () => {
   const text = getSelection().toString().trim().replace(/\s+/g, ' ');
   if (!text) return;
   act('happy');
-  tell((isScruff() ? words.scruffCopied : words.copied).replace('%', text.length > 34 ? `${text.slice(0, 32)}…` : text));
+  tell(words.copied.replace('%', text.length > 34 ? `${text.slice(0, 32)}…` : text));
 });
 $$('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
   const label = $('b', button), before = label.innerHTML;
   if (label.dataset.busy) return;
   try { await navigator.clipboard.writeText(button.dataset.copy); } catch { return; }
-  label.textContent = button.dataset.done; label.dataset.busy = 1;
-  act('happy'); tell((isScruff() ? words.scruffCopied : words.copied).replace('%', 'brew install…'));
+  label.textContent = words.got; label.dataset.busy = 1;
+  act('happy'); tell(words.copied.replace('%', 'brew install…'));
   setTimeout(() => { label.innerHTML = before; delete label.dataset.busy; }, 1800);
 }));
 $$('[data-download]').forEach((link) => link.addEventListener('click', () => { act('dancing', 4000); tell(words.download); }));
@@ -82,7 +94,7 @@ const hour = new Date().getHours();
 setTimeout(() => { if (scrollY < 300) { act(hour < 5 ? 'yawning' : 'happy'); if (hour < 5) tell(words.night, 4200); } }, 1600);
 
 // ---- Words come in, sections get a remark ----
-const reveal = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('seen'); reveal.unobserve(entry.target); } }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+const reveal = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('seen'); reveal.unobserve(entry.target); } }), { rootMargin: '0px 0px -4% 0px' });
 $$('.hero-copy, .hint, .step-copy, .look .wrap > div, .split > div, .side-by-side, .block .wrap > .title, .block .wrap > .lead, .out, .wrap > .note, .made .wrap, .field, .where > div, .plan, .last .wrap').forEach((element) => reveal.observe(element));
 const remarks = new IntersectionObserver((entries) => entries.forEach((entry) => {
   if (!entry.isIntersecting) return;
@@ -97,6 +109,11 @@ const carry = $('.carry'), steps = $$('.step'), scenes = [$('.hero'), ...steps],
 let tops = [], end = 0, current = '';
 const measure = () => { tops = scenes.map((scene) => scene.getBoundingClientRect().top + scrollY); end = journey.getBoundingClientRect().bottom + scrollY; };
 const smoother = (t) => { const x = Math.min(1, Math.max(0, t)); return x * x * x * (x * (x * 6 - 15) + 10); };
+// A jump by a link or by Tab isn't held back by the steps' snapping.
+let free = 0;
+const loose = () => { free = performance.now() + 1200; html.classList.remove('snap'); };
+$$('a[href^="#"]').forEach((link) => link.addEventListener('click', loose));
+addEventListener('keydown', (event) => { if (event.key === 'Tab') loose(); });
 let lastY = scrollY, lastT = performance.now(), rush = 0;
 function travel() {
   const y = scrollY, tall = innerHeight;
@@ -111,7 +128,7 @@ function travel() {
   }
   if (!wide.matches && !index) $$('.caption').forEach((caption, i) => caption.classList.toggle('on', !i));
   rail.classList.toggle('away', y > end - tall * 0.9);
-  html.classList.toggle('snap', !wide.matches && !still && y > tops[1] - tall * 0.6 && y < end - 10);
+  html.classList.toggle('snap', performance.now() > free && !wide.matches && !still && y > tops[1] - tall * 0.6 && y < end - 10);
   if (wide.matches) {
     // Scrolled on, the big Fluff hops into the notch: the story goes on inside.
     $('#mac').style.setProperty('--scroll', smoother(y / (tall * 0.5)).toFixed(3));
@@ -129,7 +146,7 @@ function travel() {
   if (now - lastT > 60) {
     const pace = Math.abs(y - lastY) / (now - lastT);
     rush = pace > 7 && !document.hidden ? rush + 1 : Math.max(0, rush - 0.5);
-    if (rush > 5) { rush = -60; act('dizzy', 3000); tell(isScruff() ? words.scruffFast : words.fast); }
+    if (rush > 5) { rush = -60; act('dizzy', 3000); tell(words.fast); }
     lastY = y; lastT = now;
   }
 }
@@ -143,6 +160,8 @@ function pave() {
   if (!wide.matches) return;
   const seat = period.getBoundingClientRect(), goal = { x: seat.left + seat.width / 2, y: seat.top + scrollY };
   const width = document.documentElement.clientWidth, start = innerHeight * 0.86;
+  // He walks around the words, not over them.
+  const words = $$('main .title, main .lead, main .tags, main .kicker, main .actions, main .brew, main .hint, main .scroll, .panel-stand, .note, .out, .where > div, .plan, .faq, .field, .wordmark').map((element) => { const box = element.getBoundingClientRect(); return [box.left - 26, box.top + scrollY - 26, box.right + 26, box.bottom + scrollY + 26]; });
   trail.setAttribute('height', goal.y); trail.style.height = `${goal.y}px`;
   trail.innerHTML = '<defs><path id="paw" d="M6 0h6v2h2v4h-2v2H6V6H4V2h2zM1 7h3v4H1zM5 11h3v4H5zM10 11h3v4h-3zM14 7h3v4h-3z" shape-rendering="crispEdges"/></defs>';
   const at = (y) => {
@@ -155,8 +174,10 @@ function pave() {
   while (y < goal.y - 30) {
     const x = at(y), slope = at(y + 8) - x, angle = -Math.atan2(slope, 8), step = 46;
     const left = x + Math.cos(angle) * 11 * side, top = y + Math.sin(angle) * 11 * side;
-    html.push(`<use href="#paw" transform="translate(${left.toFixed(0)} ${top.toFixed(0)}) translate(-9 -8)"/>`);
-    prints.push({ y: top });
+    if (!words.some(([x1, y1, x2, y2]) => left > x1 && left < x2 && top > y1 && top < y2)) {
+      html.push(`<use href="#paw" transform="translate(${left.toFixed(0)} ${top.toFixed(0)}) translate(-9 -8)"/>`);
+      prints.push({ y: top });
+    }
     side = -side; y += Math.max(6, step * Math.cos(angle));
   }
   trail.insertAdjacentHTML('beforeend', html.join(''));
@@ -214,17 +235,24 @@ measure(); travel();
 })();
 
 // ---- Look closer ----
-const chips = $$('.chips button'), lists = $$('.items'), closer = $('.closer-island img'), caption = $('.closer figcaption');
+const chips = $$('.chips button'), lists = $$('.items'), closer = $('.closer-island img'), frame = $('.closer-screen'), caption = $('.closer figcaption');
 let picked = 0;
-function pick(button) {
-  const turn = ++picked;
+function pick(button, moved = true) {
+  const turn = ++picked, words = $('em', button), next = new Image();
   $$('.items button').forEach((other) => (other === button ? other.setAttribute('aria-current', 'true') : other.removeAttribute('aria-current')));
-  const text = button.lastChild.textContent, next = new Image();
   closer.classList.add('off');
-  next.src = `assets/tabs/${button.dataset.shot}-${html.lang}.webp`;
-  next.decode().catch(() => {}).then(() => { if (turn !== picked) return; closer.src = next.src; closer.alt = text; caption.textContent = text; closer.classList.remove('off'); });
+  next.src = shotURL(button.dataset.shot);
+  ready(next).then(() => {
+    if (turn !== picked) return;
+    closer.src = next.src; closer.alt = ($(isScruff() ? '.drunk' : '.sober', words) || words).textContent; caption.innerHTML = words.innerHTML;
+    // The game takes the whole screen, not the island.
+    frame.classList.toggle('full', button.dataset.shot === 'strike');
+    if (moved) frame.scrollLeft = 0;
+    closer.classList.remove('off');
+  });
 }
 chips.forEach((chip, index) => {
+  chip.tabIndex = index ? -1 : 0;
   chip.addEventListener('click', () => {
     chips.forEach((other, i) => { other.setAttribute('aria-selected', i === index); other.tabIndex = i === index ? 0 : -1; lists[i].hidden = i !== index; });
     pick($('button', lists[index]));
@@ -236,21 +264,17 @@ chips.forEach((chip, index) => {
 });
 $$('.items button').forEach((button) => button.addEventListener('click', () => pick(button)));
 
-// ---- Scruff ----
-const red = $('.red'), label = $('span', red), after = $('.after'), stand = $('[data-scruff-pet]');
-const game = createGame($('.field'), () => {});
-const doNot = label.textContent;
+// ---- Fluff or Scruff: the whole site is one of them, and stays so on the next visit and in the other language ----
+const stand = $('[data-scruff-pet]'), game = createGame($('.field'), () => {});
 function turn(on) {
   html.classList.toggle('scruff', on);
-  red.setAttribute('aria-pressed', on);
-  label.textContent = on ? red.dataset.back : doNot;
-  after.textContent = on ? after.dataset.after : '';
-  $$('.drunk').forEach((part) => part.setAttribute('aria-hidden', !on));
-  dressAll(); game.dress();
+  try { localStorage.fluffMode = on ? 'scruff' : 'fluff'; } catch { /* a private window forgets, that's fine */ }
+  swap(); dressAll(); game.dress(); pick($('.items [aria-current]'), false);
   dispatchEvent(new Event('fluff:scruff'));
+  clearTimeout(settle); settle = setTimeout(() => { measure(); travel(); pave(); }, 250);
   setMood(stand, on ? 'burping' : 'love');
-  setTimeout(() => setMood(stand, on ? 'idle' : 'angry'), on ? 2600 : 3200);
-  act(on ? 'burping' : 'love'); tell(on ? words.scruffHello : words.scruffBack, 4200);
+  setTimeout(() => setMood(stand, isScruff() ? 'idle' : 'angry'), on ? 2600 : 3200);
+  act(on ? 'burping' : 'love'); tell(words.hello, 4200);
   if (!on || still) return;
   for (let i = 0; i < 26; i++) {
     const mug = new Image();
@@ -261,4 +285,9 @@ function turn(on) {
     setTimeout(() => mug.remove(), 5200);
   }
 }
-red.addEventListener('click', () => turn(!isScruff()));
+$$('[data-turn]').forEach((button) => button.addEventListener('click', () => {
+  const on = button.dataset.turn === 'other' ? !isScruff() : button.dataset.turn === 'scruff';
+  // Whoever is here already takes you back up.
+  if (on === isScruff()) scrollTo({ top: 0 }); else turn(on);
+}));
+if (isScruff()) { closer.src = shotURL('home'); pick($('.items [aria-current]'), false); setMood(stand, 'idle'); }

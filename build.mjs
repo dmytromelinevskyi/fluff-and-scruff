@@ -1,21 +1,46 @@
 // Builds index.html (Ukrainian) and en.html (English) from src/. No dependencies: `node build.mjs`.
-import { writeFileSync, readFileSync } from 'node:fs';
+import { writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { uk, en } from './src/strings.mjs';
+import * as sober from './src/strings.mjs';
+import * as drunk from './src/scruff.mjs';
+import { WIDTH, HEIGHT } from './tools/list.mjs';
 
 const site = 'https://dmytromelinevskyi.github.io/fluff-and-scruff/';
 const dmg = 'https://github.com/dmytromelinevskyi/fluff-and-scruff-releases/releases/latest/download/Fluff-and-Scruff.dmg';
 const jar = 'https://send.monobank.ua/jar/3Ww1VTnsvM';
 const releases = 'https://github.com/dmytromelinevskyi/fluff-and-scruff-releases/releases';
 const stamp = (file) => `${file}?v=${createHash('sha1').update(readFileSync(new URL(file, import.meta.url))).digest('hex').slice(0, 8)}`;
-const esc = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+// Browsers keep files for a while: a new script next to yesterday's one would break the page, so every module and the tabs' pictures carry a version.
+const modules = JSON.stringify({ imports: Object.fromEntries(['mac', 'pets', 'game', 'places'].map((name) => [`./js/${name}.js`, `./${stamp(`js/${name}.js`)}`])) });
+const pictures = readdirSync(new URL('assets/tabs/', import.meta.url)).reduce((sum, file) => sum.update(readFileSync(new URL(`assets/tabs/${file}`, import.meta.url))), createHash('sha1')).digest('hex').slice(0, 8);
+const esc = (text) => `${text}`.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-// A title: every word rises inside its own mask; a line may have other words for Scruff.
+// A text both of them say in their own words: both are on the page, and html.scruff picks which one shows.
+class Twin {
+  constructor(fluff, scruff) { this.fluff = fluff; this.scruff = scruff; }
+  toString() { return both(this.fluff, this.scruff); }
+}
+const both = (fluff, scruff) => `<span class="sober">${fluff}</span><span class="drunk" data-nosnippet>${scruff}</span>`;
+const pair = (fluff, scruff) => {
+  if (scruff === undefined || scruff === fluff) return fluff;
+  if (typeof fluff === 'string') return new Twin(fluff, scruff);
+  if (Array.isArray(fluff)) return fluff.map((item, i) => pair(item, scruff[i]));
+  return Object.fromEntries(Object.entries(fluff).map(([key, value]) => [key, pair(value, scruff[key])]));
+};
+const only = (value, who) => (value instanceof Twin ? value[who] : Array.isArray(value) ? value.map((item) => only(item, who)) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, only(item, who)])) : value);
+const uk = pair(sober.uk, drunk.uk), en = pair(sober.en, drunk.en);
+// Attributes can't hold two texts: Fluff's stands there, site.js swaps in the other from data-twin.
+const attrs = (list) => {
+  const twins = Object.entries(list).filter(([, value]) => value instanceof Twin);
+  return Object.entries(list).map(([name, value]) => ` ${name}="${esc(only(value, 'fluff'))}"`).join('')
+    + (twins.length ? ` data-twin="${esc(JSON.stringify(Object.fromEntries(twins.map(([name, value]) => [name, [value.fluff, value.scruff]]))))}"` : '');
+};
+
+// A title: every word rises inside its own mask.
 const words = (text) => text.split(' ').map((word) => `<span class="mask"><span class="word">${word}</span></span>`).join(' ');
-const lines = (list) => list.map(([text, tone, scruff]) =>
-  `<span class="line${tone ? ` ${tone}` : ''}">${scruff ? `<span class="sober">${words(text)}</span><span class="drunk" aria-hidden="true">${words(scruff)}</span>` : words(text)}</span>`).join('\n');
-const plain = (list) => list.map(([text, tone, scruff]) =>
-  `<span class="line${tone ? ` ${tone}` : ''}">${scruff ? `<span class="sober">${text}</span><span class="drunk">${scruff}</span>` : text}</span>`).join(' ');
+const lines = (list) => list.map(([text, tone]) =>
+  `<span class="line${tone ? ` ${tone}` : ''}">${text instanceof Twin ? both(words(text.fluff), words(text.scruff)) : words(text)}</span>`).join('\n');
+const plain = (list) => list.map(([text, tone]) => `<span class="line${tone ? ` ${tone}` : ''}">${text}</span>`).join(' ');
 // Time in the app's pixel digits.
 const digits = { 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001', 5: '111100111001111', 6: '111100111101111', 7: '111001001001001', 8: '111101111101111', 9: '111101111001111' };
 function clock(time) {
@@ -29,16 +54,17 @@ function clock(time) {
 }
 const moment = (step) => `<p class="kicker at">${clock(step.time)}<span>${step.name}</span></p>`;
 const pet = (name, extra = '') => `<i class="pet" data-mood="${name}"${extra}></i>`;
-// A download button. On a phone site.js turns it into «send it to my Mac».
-const get = (t, text) => `<a class="button hot" href="${dmg}" data-download>${arrow}<span data-phone="${esc(t.phone.cta)}">${text}</span></a>`;
+// A download button. On a phone it says «send it to my Mac», and site.js does that.
+const label = (mac, phone) => `<span class="for-mac">${mac}</span><span class="for-phone">${phone}</span>`;
+const get = (t, text) => `<a class="button hot" href="${dmg}" data-download>${arrow}${label(text, t.phone.cta)}</a>`;
 const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6.5 11 12 16.5 17.5 11M5 20.5h14"/></svg>';
-const brew = (t) => `<button class="brew" type="button" data-copy="${esc(t.hero.brew)}" data-done="${t.hero.copied}"><code><span aria-hidden="true">$ </span>${t.hero.brew}</code><b title="${t.hero.copy}"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-label="${t.hero.copy}" role="img" shape-rendering="crispEdges"><path d="M5 1h10v10h-3V9h1V3H7v1H5zM1 5h10v10H1zm2 2v6h6V7z" fill-rule="evenodd"/></svg></b></button>`;
+const brew = (t) => `<button class="brew" type="button" data-copy="${esc(t.hero.brew)}"><code><span aria-hidden="true">$ </span>${t.hero.brew}</code><b${attrs({ title: t.hero.copy })}><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"${attrs({ 'aria-label': t.hero.copy })} role="img" shape-rendering="crispEdges"><path d="M5 1h10v10h-3V9h1V3H7v1H5zM1 5h10v10H1zm2 2v6h6V7z" fill-rule="evenodd"/></svg></b></button>`;
 
 // The Mac in the middle of it all: a lid, a desktop and the island on it. site.js plays it.
 const mac = (t) => `
 <div class="mac" id="mac">
   <div class="lid"><div class="screen"><div class="cam"><i class="sun" aria-hidden="true"></i>
-    <div class="menubar" aria-hidden="true"><b>${t.name[0]}</b>${t.js.menu.map((item) => `<span>${item}</span>`).join('')}<time data-clock>14:15</time></div>
+    <div class="menubar" aria-hidden="true"><b>${t.js.you}</b>${t.js.menu.map((item) => `<span>${item}</span>`).join('')}<time data-clock>14:15</time></div>
     <div class="window pad" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span>${t.js.noteTitle}</span></div><p>${t.js.note}<mark>${t.js.noteHit}</mark></p></div>
     <div class="keys" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true"></div>
@@ -47,25 +73,25 @@ const mac = (t) => `
         <span class="left">${pet('idle', ' data-mac-pet')}<i class="pet guest" data-mood="walking" data-who="kitty"></i></span>
         <span class="right"></span>
       </div>
-      <div class="open"><img class="shot a" alt="" width="1564" height="684"><img class="shot b" alt="" width="1564" height="684">${pet('happy', ' data-open-pet')}<i class="camera"></i><i class="ring"></i></div>
+      <div class="open"><img class="shot a" alt="" width="${WIDTH * 2}" height="${HEIGHT * 2}"><img class="shot b" alt="" width="${WIDTH * 2}" height="${HEIGHT * 2}">${pet('happy', ' data-open-pet')}<i class="ring"></i></div>
     </div>
     <div class="drop" aria-hidden="true"><svg class="neck" viewBox="0 0 64 16"><path d="M0 0H64C54 0 46 3 46 8S54 16 64 16H0C10 16 18 13 18 8S10 0 0 0Z"/></svg><div class="words"><small></small><p></p></div></div>
     <div class="flash" aria-hidden="true"></div>
     <svg class="cursor" viewBox="0 0 24 34" aria-hidden="true"><path d="M2 2v25l6-6 4.4 10.2 4.8-2L12.8 19H21z"/></svg>
   </div></div></div>
   <div class="deck" aria-hidden="true"></div>
-  <button class="star" type="button" aria-label="${t.petLabel}">${pet('happy', ' data-star')}</button>
+  <button class="star" type="button"${attrs({ 'aria-label': t.petLabel })}>${pet('happy', ' data-star')}</button>
 </div>`;
 
 function page(t) {
   const alt = t.lang === 'uk' ? en : uk, url = site + (t.file === 'index.html' ? '' : t.file);
-  const rail = [['top', '<i></i>', esc(t.app)], ...[...t.steps, { id: 'scruff', ...t.scruff }].map((step) => [step.id, step.time.slice(0, 2), `${step.time} ${step.name}`])];
+  const rail = [['top', '<i></i>', t.app], ...[...t.steps, { id: 'scruff', ...t.scruff }].map((step) => [step.id, step.time.slice(0, 2), pair(`${step.time} ${only(step.name, 'fluff')}`, `${step.time} ${only(step.name, 'scruff')}`)])];
   return `<!doctype html>
-<html lang="${t.lang}">
+<html lang="${t.lang}" data-shots="${pictures}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(t.title)}</title>
+<title>${esc(only(t.title, 'fluff'))}</title>
 <meta name="description" content="${esc(t.description)}">
 <meta name="theme-color" content="#0d1110">
 <link rel="icon" href="assets/icon.png">
@@ -76,11 +102,12 @@ function page(t) {
 <link rel="alternate" hreflang="x-default" href="${site}en.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${url}">
-<meta property="og:title" content="${esc(t.title)}">
+<meta property="og:title" content="${esc(only(t.title, 'fluff'))}">
 <meta property="og:description" content="${esc(t.description)}">
 <meta property="og:image" content="${site}assets/og-${t.lang}.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script>document.documentElement.classList.add('js')</script>
+<script>{const html=document.documentElement;html.classList.add('js');if(/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))html.classList.add('phone');try{if(localStorage.fluffMode==='scruff')html.classList.add('scruff')}catch{}}</script>
+<script type="importmap">${modules}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap">
@@ -92,15 +119,15 @@ function page(t) {
 <svg class="trail" aria-hidden="true"></svg>
 
 <header class="nest">
-  <button class="nest-pet" type="button" aria-label="${t.petLabel}">${pet('idle', ' data-site-pet')}</button>
-  <a class="brand" href="#top" aria-label="${esc(t.app)}"><b>${t.name[0]}</b> <i>${t.and}</i> <b>${t.name[1]}</b></a>
+  <button class="nest-pet" type="button"${attrs({ 'aria-label': t.petLabel })}>${pet('idle', ' data-site-pet')}</button>
+  <div class="who" role="group" aria-label="${t.switch}">${t.name.map((name, i) => `<button type="button" data-turn="${i ? 'scruff' : 'fluff'}" aria-pressed="${!i}">${name}</button>`).join('')}</div>
   <nav aria-label="${t.navLabel}">${t.nav.map(([href, text]) => `<a href="${href}">${text}</a>`).join('')}</nav>
   <a class="lang" href="${t.other}" hreflang="${alt.lang}" lang="${alt.lang}" title="${t.otherTitle}">${t.otherLabel}</a>
-  <a class="get" href="${dmg}" data-download><span data-phone="${esc(t.phone.short)}">${t.download}</span></a>
+  <a class="get" href="${dmg}" data-download>${label(t.download, t.phone.short)}</a>
   <div class="say" role="status"><small></small><p></p></div>
 </header>
 
-<nav class="rail" aria-label="${t.railLabel}"><ol>${rail.map(([id, hour, label]) => `<li data-for="${id}"><a href="#${id}" aria-label="${label}">${hour}</a></li>`).join('')}</ol></nav>
+<nav class="rail"${attrs({ 'aria-label': t.railLabel })}><ol>${rail.map(([id, hour, label]) => `<li data-for="${id}"><a href="#${id}"${attrs({ 'aria-label': label })}>${hour}</a></li>`).join('')}</ol></nav>
 
 <main id="main">
 <div class="journey wrap" style="--n: ${t.steps.length + 1}">
@@ -110,7 +137,7 @@ function page(t) {
   </div></div>
   <section class="hero" id="top" data-scene="hero">
     <div class="hero-copy">
-      <button class="face" type="button" aria-label="${t.petLabel}">${pet('happy', ' data-face')}</button>
+      <button class="face" type="button"${attrs({ 'aria-label': t.petLabel })}>${pet('happy', ' data-face')}</button>
       <p class="kicker"><i class="dot"></i>${t.hero.kicker}</p>
       <h1 class="title big">${lines(t.hero.title)}</h1>
       <p class="lead up">${t.hero.lead}</p>
@@ -142,8 +169,7 @@ ${t.steps.map((step, index) => `  <section class="step" id="${step.id}" data-sce
     </div>
     <div class="panel-stand up">
       ${pet('angry', ' data-scruff-pet')}
-      <button class="red" type="button" aria-pressed="false" data-back="${t.scruff.back}"><span>${t.scruff.button}</span></button>
-      <p class="after" role="status" data-after="${t.scruff.after}"></p>
+      <button class="red" type="button" data-turn="other">${t.scruff.button}</button>
     </div>
   </div>
 </section>
@@ -157,9 +183,9 @@ ${t.steps.map((step, index) => `  <section class="step" id="${step.id}" data-sce
     </div>
     <div class="picker">
       <div class="chips" role="tablist">${t.look.groups.map(([name], index) => `<button type="button" role="tab" id="chip-${index}" aria-controls="group-${index}" aria-selected="${!index}">${name}</button>`).join('')}</div>
-      ${t.look.groups.map(([, items], index) => `<ol class="items" role="tabpanel" id="group-${index}" aria-labelledby="chip-${index}"${index ? ' hidden' : ''}>${items.map(([shot, text], row) => `<li><button type="button" data-shot="${shot}"${!index && !row ? ' aria-current="true"' : ''}><span>${String(row + 1).padStart(2, '0')}</span>${text}</button></li>`).join('')}</ol>`).join('\n      ')}
+      ${t.look.groups.map(([, items], index) => `<ol class="items" role="tabpanel" id="group-${index}" aria-labelledby="chip-${index}"${index ? ' hidden' : ''}>${items.map(([shot, text], row) => `<li><button type="button" data-shot="${shot}"${!index && !row ? ' aria-current="true"' : ''}><span>${String(row + 1).padStart(2, '0')}</span><em>${text}</em></button></li>`).join('')}</ol>`).join('\n      ')}
     </div>
-    <figure class="closer"><div class="closer-screen"><div class="closer-island"><img src="assets/tabs/home-${t.lang}.webp" alt="${esc(t.look.groups[0][1][0][1])}" width="1564" height="684" loading="lazy"><i class="camera"></i></div></div><figcaption>${t.look.groups[0][1][0][1]}</figcaption></figure>
+    <figure class="closer"><div class="closer-screen"><div class="closer-island"><img src="assets/tabs/home-${t.lang}.webp?v=${pictures}"${attrs({ alt: t.look.groups[0][1][0][1] })} width="${WIDTH * 2}" height="${HEIGHT * 2}" loading="lazy"></div></div><figcaption>${t.look.groups[0][1][0][1]}</figcaption></figure>
   </div>
 </section>
 
@@ -193,7 +219,7 @@ ${t.made ? `<aside class="made"><div class="wrap"><i class="flag" aria-hidden="t
       <div><p class="kicker">${t.game.kicker}</p><h2 class="title">${lines(t.game.title)}</h2></div>
       <p class="lead up">${t.game.lead}</p>
     </div>
-    <div class="field up"><canvas tabindex="0" role="img" aria-label="${esc(t.game.label)}" data-start="${t.game.start}" data-touch="${t.game.touch}" data-over="${t.game.over}"></canvas>
+    <div class="field up"><canvas tabindex="0" role="img"${attrs({ 'aria-label': t.game.label, 'data-start': t.game.start, 'data-touch': t.game.touch, 'data-over': t.game.over })}></canvas>
       <p class="score"><span>${t.game.score} <b data-score>0</b></span><span>${t.game.best} <b data-best>0</b></span></p><p class="banner"></p></div>
   </div>
 </section>
@@ -212,11 +238,12 @@ ${t.made ? `<aside class="made"><div class="wrap"><i class="flag" aria-hidden="t
 
 <footer data-say="end">
   <div class="wrap">
-    <p class="wordmark"><span class="sober">${t.name[0]}</span><span class="drunk" aria-hidden="true">${t.name[1]}</span><button type="button" class="period" aria-label="${t.petLabel}" title="${t.footer.sit}">${pet('idle', ' data-end-pet')}</button></p>
-    <div class="foot"><span>© 2026 ${esc(t.app)} · ${t.footer.made}</span><span><a href="${releases}">${t.footer.releases}</a><a href="mailto:dibslysupport@gmail.com">${t.footer.mail}</a><a href="${jar}" target="_blank" rel="noopener">${t.footer.jar}</a><a href="${t.other}" hreflang="${alt.lang}" lang="${alt.lang}">${t.otherTitle}</a></span></div>
+    <p class="wordmark">${both(...t.name)}<button type="button" class="period"${attrs({ 'aria-label': t.petLabel, title: t.footer.sit })}>${pet('idle', ' data-end-pet')}</button></p>
+    <nav class="foot-nav" aria-label="${t.footer.nav}">${t.nav.map(([href, text]) => `<a href="${href}">${text}</a>`).join('')}</nav>
+    <div class="foot"><span><span>© 2026 ${esc(t.app)} · ${t.footer.made}</span></span><span><a href="${releases}">${t.footer.releases}</a><a href="mailto:dibslysupport@gmail.com">${t.footer.mail}</a><a href="${jar}" target="_blank" rel="noopener">${t.footer.jar}</a><a href="${t.other}" hreflang="${alt.lang}" lang="${alt.lang}">${t.otherTitle}</a></span></div>
   </div>
 </footer>
-<script id="words" type="application/json">${JSON.stringify({ ...t.js, phone: t.phone, link: url }).replace(/</g, '\\u003c')}</script>
+<script id="words" type="application/json">${JSON.stringify(Object.fromEntries(['fluff', 'scruff'].map((who) => [who, { ...only(t.js, who), title: only(t.title, who), sent: only(t.phone.copied, who), got: only(t.hero.copied, who), link: url }]))).replace(/</g, '\\u003c')}</script>
 <script type="module" src="${stamp('js/site.js')}"></script>
 </body>
 </html>
