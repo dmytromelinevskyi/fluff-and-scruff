@@ -56,6 +56,11 @@ export const shots = {
   browser: { flag: '--render-browser' },
   radial: { flag: '--render-radial' },
   uninstall: { flag: '--render-uninstaller', after: () => ['demo'] },
+  watch: { tab: 'watch' },
+  monitor: { tab: 'mac', env: { FLUFF_RENDER_DISPLAY: '1' } },
+  editor: { flag: '--render-demo-editor' },
+  snippets: { flag: '--render-settings', after: () => ['snippets'] },
+  dmg: { flag: '--render-demo-dmg' },
   // The same made-up windows, open on the desktop.
   list: { flag: '--render-demo-window', after: () => ['list'] },
   photo: { flag: '--render-demo-window', after: () => ['photo'] },

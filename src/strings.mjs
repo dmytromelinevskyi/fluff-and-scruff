@@ -7,7 +7,7 @@ export const uk = {
   lang: 'uk', file: 'index.html', other: 'en.html', app: 'Пухлик і Бухлик', name: ['Пухлик', 'Бухлик'], and: 'і', otherLabel: 'EN', otherTitle: 'English',
   title: 'Пухлик і Бухлик: живе у вирізі Мака, допомагає за печиво',
   description: 'Безкоштовна програма для Мака: буфер із пам’яттю, ⌘Tab із вікнами, гучність кожної програми, видалення програм із залишками, тривоги й графік світла. І піксельний Пухлик, який живе у вирізі. macOS 14+.',
-  nav: [['#ukraine', 'Його день'], ['#scruff', '18+'], ['#look', 'Що вміє'], ['#privacy', 'Приватність'], ['#faq', 'Питання']],
+  nav: [['#life', 'Його день'], ['#scruff', '18+'], ['#look', 'Що вміє'], ['#privacy', 'Приватність'], ['#faq', 'Питання']],
   navLabel: 'Головне меню', switch: 'Хто тут живе', download: 'Завантажити', petLabel: 'Погладити Пухлика', railLabel: 'День із Пухликом', skip: 'До змісту',
   phone: { cta: 'Надіслати собі на Мак', short: 'На Мак', note: 'Пухлик живе на Маку. Надішли собі посилання й відкрий його там.', copied: 'Посилання скопійовано' },
   hero: {
@@ -19,6 +19,8 @@ export const uk = {
     hint: 'Наведи мишку на острів, а Пухлика можна гладити',
   },
   steps: [
+    { id: 'life', time: '09:20', name: 'Ранок', title: [['Він усе бачить.'], ['І все коментує.', 'hot']],
+      lead: 'Підключаєш зарядку, і він п’є з неї струм. Гучність на повну, і він затуляє вушка. Мак перегрівся, і він тане, а в п’ятницю ввечері танцює. Помітить і те, що ти проспав чи знову не спиш о третій ночі.', tags: ['Наряджається на свята', 'Кличе перепочити', 'Підсумки щонеділі'] },
     { id: 'ukraine', time: '10:30', name: 'Україна', title: [['Вимкнуть світло?'], ['Він попередить.', 'hot']],
       lead: 'Введи адресу, і Пухлик покаже графік твого дому, а за пів години до відключення попередить. Під час тривоги острів світиться червоним, а Пухлик ховається під ковдру й кличе тебе в укриття.', tags: ['Тривоги', 'Світло: Київ і 21 область', 'Курси банків', 'Податки ФОП'] },
     { id: 'copy', time: '12:15', name: 'Робота', title: [['Буфер обміну.'], ['Але з пам’яттю.', 'hot']],
@@ -41,7 +43,8 @@ export const uk = {
     kicker: 'Що ще вміє', title: [['Придивись'], ['ближче.', 'hot']],
     lead: 'У вирізі Мака вмістилося ще й це. Екрани справжні, обирай.',
     groups: [
-      ['Чого macOS не вміє', [['switcher2', 'Усі вікна на ⌘Tab'], ['dock', 'Вікна програми над Доком'], ['uninstall', 'Видалити програму із залишками'], ['browser', 'Посилання в потрібний браузер'], ['radial', 'Вісім дій навколо курсора'], ['sound', 'Гучність кожної програми']]],
+      ['Вікна й програми', [['switcher2', 'Усі вікна на ⌘Tab'], ['dock', 'Вікна програми над Доком'], ['uninstall', 'Видалити програму із залишками'], ['browser', 'Посилання в потрібний браузер'], ['dmg', 'Поставити програму й прибрати за нею']]],
+      ['Чого бракує macOS', [['editor', 'Стрілки, цифри й розмиття на скриншоті'], ['watch', 'Рендер закінчився? Він покличе'], ['snippets', 'Пишеш «;адр», виходить адреса'], ['sound', 'Гучність кожної програми'], ['monitor', 'Яскравість зовнішнього монітора'], ['radial', 'Вісім дій навколо курсора']]],
       ['Під рукою', [['home', 'Головна, яку збираєш сам'], ['command', 'Рядок, який шукає й рахує'], ['clipboard', 'Усе, що ти копіював'], ['shelf', 'Полиця для файлів'], ['notes', 'Нотатки'], ['music', 'Слова пісні рядок за рядком'], ['cards', 'Сейф із картками']]],
       ['Час', [['timer', 'Таймер, який видно здалеку'], ['pomodoro', 'Помодоро з перервами'], ['events', 'Зустрічі й відліки']]],
       ['Мак', [['claude', 'Чи закінчив Claude, Codex або Cursor'], ['mac', 'Що навантажило Мак'], ['actions', 'Швидкі дії'], ['power', 'Батарея й зарядні станції'], ['notifications', 'Сповіщення, які ти проґавив']]],
@@ -65,6 +68,22 @@ export const uk = {
       ['Друзі', 'Wi‑Fi напряму або iCloud, усе зашифровано. Друзі бачать Пухлика, модель Мака й рекорди.'],
     ],
     note: 'Apple перевірила застосунок на шкідливий код. Робить його одна людина в Україні.',
+  },
+  all: {
+    kicker: 'Усе й одразу', title: [['Ми порахували все,'], ['що він уміє.', 'hot']],
+    lead: 'І це без «Грошей», про них нижче.',
+    groups: [
+      ['Вікна й програми', ['⌘Tab із вікнами', 'вікна над Доком', 'клік у Доку згортає вікна', '⌘X переносить файли', '⌘Q лише утриманням', 'вибір браузера для посилань', 'правила для сайтів', 'іконка для кожного профілю браузера', 'видалення програм із залишками', 'встановлення з .dmg', 'оновлення Homebrew', 'робочі столи не міняються місцями']],
+      ['Буфер і екран', ['сорок останніх копій', 'скриншоти одразу в буфері', 'редактор скриншотів', 'розмиття зайвого', 'текст із картинок', 'піпетка', 'полиця для файлів', 'перебіг завантажень', 'стеження за шматком екрана', 'сніпети', 'нотатки']],
+      ['Звук', ['гучність кожної програми', 'підсилення до 200%', 'свої колонки для кожної програми', 'черга колонок і навушників', 'тихіше, коли відключились навушники', 'баланс', 'окрема гучність сповіщень', 'мікрофони на мовчання', 'керування музикою', 'слова пісень', 'свайп по вирізу перемикає пісню', '«Музика» не вискакує сама']],
+      ['Під рукою', ['пошук програм', 'калькулятор', 'конвертер валют', 'одиниці виміру', 'розуміє чужу розкладку', 'пошук у буфері', 'кільце з восьми дій', '19 дій на свої клавіші', 'головна з 16 блоків', 'темна тема одним кліком']],
+      ['Мак', ['процесор, відеокарта, пам’ять', 'здоров’я батареї', 'хто їсть заряд', 'яскравість монітора', 'Мак не засинає', '«в мережі» у Slack і Teams', 'команди з iPhone', 'заряд AirPods і мишок', 'зарядні станції', 'дзеркало', 'проґавлені сповіщення', 'тиша на дзвінках', 'Claude Code, Codex і Cursor']],
+      ['Час', ['таймер', 'помодоро', 'секундомір', 'світовий годинник', 'календар', 'вхід у дзвінок одним кліком', 'відлік до будь-чого']],
+      ['Сейф', ['картки', 'реквізити', 'документи', 'адреси', 'зашифровані файли', 'Touch ID', 'невидимий на скриншотах']],
+      ['Україна', ['тривоги в 25 регіонах', 'графік світла за адресою', 'кілька адрес', 'попередження за пів години', 'курси банків', 'курс НБУ від 1996 року', 'податки ФОП']],
+      ['Пухлик', ['реакції на все, що ти робиш', '50 образів', 'один секретний', 'шапки й костюми', 'гардероб за пушинки', 'рівні й ачівки', 'твій розклад дня', 'кличе перепочити', 'наряджається на свята', 'підсумки тижня', 'рік удвох', 'фото на згадку', 'виходить на робочий стіл', 'таємна комбінація клавіш', 'темний бік, 18+']],
+      ['Ігри й друзі', ['«Стрибки»', '«Змійка»', '«Реакція»', '«Знайди пару»', '«Лови смаколики»', '«Пухлоліт»', '«Чотири в ряд»', '«Пухлодесант»', 'кооператив удвох', 'забіг дня', 'геймпад', 'виклики друзям', 'рейтинг', 'чат із фото', 'групи', 'гості у вирізі', 'сердечка й тички']],
+    ],
   },
   price: {
     free: '0 ₴', self: ['Пухлик', '1 печиво'],
@@ -110,7 +129,8 @@ export const uk = {
     home: 'Нова адреса: ', address: 'Садова, 14, код 38', page: 'uk.wikipedia.org/wiki/Печиво', where: 'Я їду! Яка адреса?', pasted: 'Бачиш? Нічого не загубив.',
     meet: '«Дизайн-рев’ю» через 5 хв. Ходімо?', won: 'Пилосос-гігант здався! Заслужив печиво.',
     power: 'За пів години вимкнуть світло. Заряди Мак!', alert: 'Тривога: м. Київ! Ходімо в укриття.', over: 'Відбій: м. Київ! Можна видихнути.', guest: 'Муся', guestLine: 'Чотири в ряд? Хто програв, миє посуд.',
-    menu: ['Файл', 'Редагувати', 'Вигляд'],
+    menu: ['Файл', 'Редагувати', 'Вигляд'], hot: 'спекотно', all: 'Ого. Це все я?',
+    life: ['Ммм, електрика!', 'Мої вушка!', 'Сииир!', 'Я тану!', 'П’ятниця! Танцюємо!', 'Вже 3 ночі. Ти знову не спиш?'],
   },
 };
 
@@ -118,7 +138,7 @@ export const en = {
   lang: 'en', file: 'en.html', other: 'index.html', app: 'Fluff & Scruff', name: ['Fluff', 'Scruff'], and: '&amp;', otherLabel: 'УКР', otherTitle: 'Українська',
   title: 'Fluff & Scruff: lives in your notch, works for cookies',
   description: 'A free app for your Mac: a clipboard with a memory, ⌘Tab with real windows, a volume for every app, an uninstaller that takes the leftovers too. And Fluff, a pixel pet who lives in the notch. macOS 14 and later.',
-  nav: [['#copy', 'His day'], ['#scruff', '18+'], ['#look', 'What he does'], ['#privacy', 'Privacy'], ['#faq', 'Questions']],
+  nav: [['#life', 'His day'], ['#scruff', '18+'], ['#look', 'What he does'], ['#privacy', 'Privacy'], ['#faq', 'Questions']],
   navLabel: 'Main menu', switch: 'Who lives here', download: 'Download', petLabel: 'Pet Fluff', railLabel: 'A day with Fluff', skip: 'Skip to content',
   phone: { cta: 'Send it to my Mac', short: 'To my Mac', note: 'Fluff lives on a Mac. Send yourself the link and open it there.', copied: 'Link copied' },
   hero: {
@@ -130,6 +150,8 @@ export const en = {
     hint: 'Point at the island. You can pet Fluff, too',
   },
   steps: [
+    { id: 'life', time: '09:20', name: 'Morning', title: [['He sees it all.'], ['And has opinions.', 'hot']],
+      lead: 'Plug in the charger, and he drinks from it. Full volume, and he covers his ears. Your Mac overheats, and he melts with it. On Friday evening he dances. He also knows when you overslept or are up at 3 a.m. again.', tags: ['Dresses up for holidays', 'Tells you to take a break', 'A report every Sunday'] },
     { id: 'copy', time: '10:15', name: 'Work', title: [['A clipboard.'], ['With a memory.', 'hot']],
       lead: 'A plain ⌘V pastes only the last thing. Fluff keeps the last forty in the island: addresses, links, colors, photos and files. One click, and it’s back on your clipboard.', tags: ['Screenshots, ready to paste', 'Text from pictures', 'File shelf', 'Color picker'] },
     { id: 'windows', time: '11:30', name: 'Windows', title: [['Lost a window?'], ['There it is.', 'hot']],
@@ -150,7 +172,8 @@ export const en = {
     kicker: 'What else he does', title: [['Look'], ['closer.', 'hot']],
     lead: 'All of this fits in the notch as well. The screens are real, so pick one.',
     groups: [
-      ['What macOS can’t', [['switcher2', 'Every window on ⌘Tab'], ['dock', 'An app’s windows over the Dock'], ['uninstall', 'Remove an app and its leftovers'], ['browser', 'Links in the right browser'], ['radial', 'Eight actions around the pointer'], ['sound', 'A volume for every app']]],
+      ['Windows and apps', [['switcher2', 'Every window on ⌘Tab'], ['dock', 'An app’s windows over the Dock'], ['uninstall', 'Remove an app and its leftovers'], ['browser', 'Links in the right browser'], ['dmg', 'Install an app, tidy up after it']]],
+      ['What macOS lacks', [['editor', 'Arrows, numbers and blur on a screenshot'], ['watch', 'Render finished? He’ll call you'], ['snippets', 'Type “;addr”, get the address'], ['sound', 'A volume for every app'], ['monitor', 'Brightness of an external monitor'], ['radial', 'Eight actions around the pointer']]],
       ['At hand', [['home', 'A Home you build yourself'], ['command', 'A line that finds and counts'], ['clipboard', 'Everything you copied'], ['shelf', 'A shelf for files'], ['notes', 'Notes'], ['music', 'Lyrics, line by line'], ['cards', 'A vault for cards']]],
       ['Time', [['timer', 'A timer you can see from afar'], ['pomodoro', 'Pomodoro with breaks'], ['events', 'Meetings and countdowns']]],
       ['Mac', [['claude', 'Is Claude, Codex or Cursor done'], ['mac', 'What is loading your Mac'], ['actions', 'Quick actions'], ['power', 'Battery and power stations'], ['notifications', 'Notifications you missed']]],
@@ -174,6 +197,22 @@ export const en = {
       ['EcoFlow stations', 'Your email and password go to ecoflow.com once, to learn the account’s number. The password isn’t kept. After that it’s all Bluetooth.'],
     ],
     note: 'Apple has checked the app for malicious code. One person in Ukraine makes it.',
+  },
+  all: {
+    kicker: 'All of it at once', title: [['We counted everything'], ['he can do.', 'hot']],
+    lead: 'And that’s without Money, which comes further down.',
+    groups: [
+      ['Windows and apps', ['⌘Tab with windows', 'windows over the Dock', 'a Dock click minimizes', '⌘X moves files', 'hold ⌘Q to quit', 'a browser for every link', 'rules for sites', 'an icon for every browser profile', 'uninstalling with leftovers', 'installing from .dmg', 'Homebrew updates', 'desktops stay in order']],
+      ['Clipboard and screen', ['the last forty copies', 'screenshots, ready to paste', 'screenshot editor', 'blur for what’s private', 'text from pictures', 'color picker', 'file shelf', 'download progress', 'watching a piece of the screen', 'snippets', 'notes']],
+      ['Sound', ['a volume for every app', 'a boost up to 200%', 'speakers of its own for every app', 'an order of outputs', 'quieter when headphones disconnect', 'balance', 'a separate alert volume', 'all microphones muted', 'music controls', 'lyrics', 'a swipe on the notch skips a song', 'Music doesn’t open by itself']],
+      ['At hand', ['app search', 'calculator', 'currency converter', 'units', 'reads the wrong keyboard layout', 'clipboard search', 'a ring of eight actions', '19 actions on your own keys', 'a Home of 16 blocks', 'dark mode in one click']],
+      ['Mac', ['CPU, GPU, memory', 'battery health', 'who eats the battery', 'external monitor brightness', 'keeps your Mac awake', 'online in Slack and Teams', 'commands from your iPhone', 'AirPods and mouse battery', 'power stations', 'mirror', 'notifications you missed', 'silence on calls', 'Claude Code, Codex and Cursor']],
+      ['Time', ['timer', 'pomodoro', 'stopwatch', 'world clock', 'calendar', 'one click into a call', 'a countdown to anything']],
+      ['Vault', ['cards', 'bank details', 'documents', 'addresses', 'encrypted files', 'Touch ID', 'invisible in screenshots']],
+      ['Ukraine', ['air-raid alerts in 25 regions', 'power cuts by address', 'several addresses', 'a warning half an hour before', 'bank rates', 'official rates since 1996', 'sole trader taxes']],
+      ['Fluff', ['reacts to whatever you do', '50 looks', 'a secret one', 'hats and costumes', 'a wardrobe for fluffies', 'levels and achievements', 'keeps your hours', 'tells you to take a break', 'dresses up for holidays', 'a weekly report', 'a year together', 'photos to keep', 'comes out onto the desktop', 'a secret key combo', 'a dark side, 18+']],
+      ['Games and friends', ['Jumps', 'Snake', 'Reaction', 'Find the pair', 'Catch the treats', 'Fluff Flight', 'Four in a Row', 'Fluff Strike', 'co-op for two', 'a daily run', 'gamepads', 'challenges for friends', 'leaderboard', 'chat with photos', 'groups', 'guests in your notch', 'hearts and pokes']],
+    ],
   },
   price: {
     free: '$0', self: ['Fluff', '1 cookie'],
@@ -218,6 +257,7 @@ export const en = {
     home: 'New address: ', address: '14 Garden St, code 38', page: 'en.wikipedia.org/wiki/Cookie', where: 'On my way! What’s the address?', pasted: 'See? I lost nothing.',
     meet: '“Design review” in 5 min. Shall we go?', won: 'The Giant Vacuum gave up! I’ve earned a cookie.',
     power: 'The power goes out in half an hour. Charge your Mac!', alert: 'Alert: Kyiv! Let’s get to the shelter.', over: 'All clear: Kyiv! You can breathe out.', guest: 'Mousie', guestLine: 'Four in a Row? Loser does the dishes.',
-    menu: ['File', 'Edit', 'View'],
+    menu: ['File', 'Edit', 'View'], hot: 'hot', all: 'Wow. All of that is me?',
+    life: ['Mmm, electricity!', 'My ears!', 'Say cheese!', 'I’m melting!', 'Friday! Let’s dance!', 'It’s 3 a.m. Still up again?'],
   },
 };

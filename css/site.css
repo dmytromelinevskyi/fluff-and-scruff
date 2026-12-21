@@ -34,6 +34,7 @@ html.scruff {
 }
 /* Numbers and colours that can glide. */
 @property --hop { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --out { syntax: '<number>'; inherits: true; initial-value: 0; }
 @property --s1 { syntax: '<color>'; inherits: true; initial-value: #1b2f4d; }
 @property --s2 { syntax: '<color>'; inherits: true; initial-value: #3b5078; }
 @property --s3 { syntax: '<color>'; inherits: true; initial-value: #a8848b; }
@@ -107,7 +108,7 @@ html.scruff .sober { display: none; }
 .js .word { transform: translateY(120%); }
 .js .seen .word { transform: none; transition: transform 0.9s var(--ease); }
 .js .seen .line:nth-child(2) .word { transition-delay: 0.12s; }
-.lead { margin-top: 26px; font-size: 18.5px; line-height: 1.62; color: var(--soft); max-width: 500px; }
+.lead { margin-top: 26px; font-size: 18.5px; line-height: 1.62; color: var(--soft); max-width: 500px; text-wrap: pretty; }
 .js .up { opacity: 0; transform: translateY(24px); }
 .js .seen .up, .js .up.seen { opacity: 1; transform: none; transition: opacity 0.7s 0.15s, transform 0.9s 0.15s var(--ease); }
 /* The first screen never waits for an animation. */
@@ -155,7 +156,7 @@ html.scruff .sober { display: none; }
 .rail .on a { background: var(--hot); color: var(--hot-ink); transform: scale(1.14); }
 
 /* ---- The Mac. Everything on its screen is in points of an 930-point desktop: --u is one of them. ---- */
-.mac { --hop: 0; --scroll: 0; --p: max(var(--hop), var(--scroll)); position: relative; pointer-events: auto; container-type: inline-size; transition: --hop 0.65s cubic-bezier(0.5, 0, 0.3, 1); }
+.mac { --hop: 0; --scroll: 0; --out: 0; --p: max(var(--hop), var(--scroll) * (1 - var(--out))); position: relative; pointer-events: auto; container-type: inline-size; transition: --hop 0.65s cubic-bezier(0.5, 0, 0.3, 1), --out 0.65s cubic-bezier(0.5, 0, 0.3, 1); }
 /* The big Fluff in front of the Mac; as --p goes to 1 he hops to his place in the notch. */
 .star { --s: 31cqw; position: absolute; z-index: 8; left: 69cqw; top: 35.5cqw; width: 31cqw; height: 31cqw; line-height: 0; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.42)); opacity: calc((0.97 - var(--p)) * 40); transform: translate(calc(var(--p) * -50.8cqw), calc(var(--p) * -47.35cqw - sin(var(--p) * 180deg) * 9cqw)) scale(calc(1 - var(--p) * 0.8585)); }
 .star:hover .pet { transform: translateY(-2%) scale(1.03); }
@@ -272,6 +273,11 @@ html.scruff .sober { display: none; }
 .drop .bubble { flex: none; width: calc(20 * var(--u)); }
 .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5; }
 .flash.on { animation: flash 0.5s; }
+/* The volume is all the way up: the whole Mac trembles. */
+.loud .island, .loud .drop { animation: loud 0.12s linear infinite; }
+@keyframes loud { 25% { margin-left: calc(-1.2 * var(--u)); } 75% { margin-left: calc(1.2 * var(--u)); } }
+.right svg { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
+.right .hot { color: #ff7a68; font-weight: 600; }
 @keyframes flash { 10% { opacity: 0.85; } }
 .cursor { position: absolute; left: 0; top: 0; width: calc(20 * var(--u)); z-index: 6; opacity: 0; transform: translate(calc(var(--x, 600) * var(--u)), calc(var(--y, 400) * var(--u))); transition: transform var(--ms, 700ms) cubic-bezier(0.45, 0, 0.2, 1), opacity 0.25s; pointer-events: none; }
 .cursor.on { opacity: 1; }
@@ -354,6 +360,19 @@ html.scruff .red { background: oklch(58% 0.14 145); box-shadow: inset 0 2px 0 ok
 .made .wrap { display: flex; align-items: center; gap: 22px; }
 .made p { max-width: 760px; font-size: 18px; }
 .flag { flex: none; width: 60px; height: 40px; background: linear-gradient(#2f6fd0 50%, #ffd23f 50%); }
+/* Everything he does, on one wall: the number in his pixels, then the words themselves. */
+.all-head { display: flex; align-items: flex-end; gap: clamp(28px, 5vw, 72px); }
+.count { flex: none; color: var(--hot); line-height: 0; }
+.count .clock { display: block; width: auto; height: clamp(120px, 17vw, 250px); }
+.all-head .lead { margin-top: 18px; }
+.wall { margin-top: 64px; }
+.wall > li { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; padding: 20px 0 22px; border-top: 1px solid var(--line); }
+.wall h3 { margin: 0; font: 600 17px/1.5 var(--display); letter-spacing: -0.01em; color: var(--hot); padding-top: 5px; }
+.wall ul { --gap: 31px; display: flex; flex-wrap: wrap; column-gap: var(--gap); overflow: hidden; font: 500 21px/1.65 var(--display); letter-spacing: -0.015em; color: var(--soft); }
+.wall ul li { position: relative; transition: color 0.2s; }
+.wall ul li:hover { color: var(--hot); }
+/* The dot stands before a word, so at the start of a line it is out of the wall and no line ends with one. */
+.wall ul li::before { content: ''; position: absolute; left: calc(var(--gap) / -2 - 2.5px); top: 0.76em; width: 5px; height: 5px; background: var(--hot); opacity: 0.55; }
 .center { text-align: center; }
 .center .kicker, .center .actions { justify-content: center; }
 .phone .plans { grid-template-columns: minmax(0, 1fr); }
@@ -404,6 +423,9 @@ html.scruff:lang(en) .wordmark { --wide: 3.23; }
 
 /* ---- Phones and tablets: one step a screen; the Mac and the step's words are one stuck block ---- */
 @media (max-width: 1080px) {
+  .wall { margin-top: 40px; }
+  .wall > li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 16px 0 18px; }
+  .wall ul { --gap: 22px; font-size: 16.5px; }
   .wrap { padding: 0 20px; }
   .rail, .scroll, .trail { display: none; }
   .wordmark { font-size: calc((100vw - 40px) / var(--wide)); }
@@ -411,6 +433,7 @@ html.scruff:lang(en) .wordmark { --wide: 3.23; }
   .stage { grid-area: 2 / 1 / span calc(var(--n) - 1) / 2; }
   .mac { --scroll: 1 !important; }
   .star { display: none; }
+  .out .star { --s: 46cqw; display: block; left: 52cqw; top: auto; bottom: 2cqw; width: 46cqw; height: 46cqw; transform: translate(calc(var(--p) * -50cqw), calc(var(--p) * -50cqw)) scale(calc(1 - var(--p) * 0.85)); }
   .face { display: block; --s: clamp(150px, 24svh, 220px); line-height: 0; margin: 0 auto 6px; transition: transform 0.35s var(--spring); }
   .face:active { transform: scale(1.06, 0.9); }
   .clock { height: 24px; }
@@ -460,6 +483,7 @@ html.scruff:lang(en) .wordmark { --wide: 3.23; }
   .title.big { font-size: clamp(42px, 12.2vw, 76px); }
 }
 @media (max-width: 560px) {
+  .all-head { flex-direction: column; align-items: flex-start; }
   .nest { left: 0; right: 0; transform: none; border-radius: 0 0 22px 22px; padding-right: 10px; }
   .nest::before, .nest::after { display: none; }
   .who { margin-right: auto; }

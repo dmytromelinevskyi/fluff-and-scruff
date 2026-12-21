@@ -98,7 +98,7 @@ setTimeout(() => { if (scrollY < 300) { act(hour < 5 ? 'yawning' : 'happy'); if 
 
 // ---- Words come in, sections get a remark ----
 const reveal = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('seen'); reveal.unobserve(entry.target); } }), { rootMargin: '0px 0px -4% 0px' });
-$$('.hero-copy, .hint, .step-copy, .look-grid > div, .receipt, .split > div, .side-by-side, .block .wrap > .title, .block .wrap > .lead, .out, .wrap > .note, .made .wrap, .field, .where > div, .plan, .last .wrap').forEach((element) => reveal.observe(element));
+$$('.hero-copy, .hint, .step-copy, .look-grid > div, .receipt, .split > div, .side-by-side, .block .wrap > .title, .block .wrap > .lead, .out, .wrap > .note, .made .wrap, .field, .where > div, .all-head > div, .wall > li, .plan, .last .wrap').forEach((element) => reveal.observe(element));
 const remarks = new IntersectionObserver((entries) => entries.forEach((entry) => {
   if (!entry.isIntersecting) return;
   remarks.unobserve(entry.target);
@@ -164,7 +164,7 @@ function pave() {
   const seat = period.getBoundingClientRect(), goal = { x: seat.left + seat.width / 2, y: seat.top + scrollY };
   const width = document.documentElement.clientWidth, start = innerHeight * 0.86;
   // He walks around the words, not over them.
-  const words = $$('main .title, main .lead, main .tags, main .kicker, main .actions, main .brew, main .hint, main .scroll, .panel-stand, .note, .out, .where > div, .plan, .faq, .field, .wordmark').map((element) => { const box = element.getBoundingClientRect(); return [box.left - 26, box.top + scrollY - 26, box.right + 26, box.bottom + scrollY + 26]; });
+  const words = $$('main .title, main .count, main .wall ul, main .wall h3, main .lead, main .tags, main .kicker, main .actions, main .brew, main .hint, main .scroll, .panel-stand, .note, .out, .where > div, .plan, .faq, .field, .wordmark').map((element) => { const box = element.getBoundingClientRect(); return [box.left - 26, box.top + scrollY - 26, box.right + 26, box.bottom + scrollY + 26]; });
   trail.setAttribute('height', goal.y); trail.style.height = `${goal.y}px`;
   trail.innerHTML = '<defs><path id="paw" d="M6 0h6v2h2v4h-2v2H6V6H4V2h2zM1 7h3v4H1zM5 11h3v4H5zM10 11h3v4h-3zM14 7h3v4h-3z" shape-rendering="crispEdges"/></defs>';
   const at = (y) => {

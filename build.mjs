@@ -212,6 +212,16 @@ ${t.made ? `<aside class="made"><div class="wrap"><i class="flag" aria-hidden="t
   </div>
 </section>
 
+<section class="block" id="all" data-say="all">
+  <div class="wrap">
+    <div class="all-head">
+      <p class="count" data-count>${clock(String(t.all.groups.reduce((sum, [, list]) => sum + list.length, 0)))}</p>
+      <div><p class="kicker">${t.all.kicker}</p><h2 class="title">${lines(t.all.title)}</h2><p class="lead up">${t.all.lead}</p></div>
+    </div>
+    <ul class="wall">${t.all.groups.map(([name, list]) => `<li class="up"><h3>${name}</h3><ul>${list.map((item) => `<li>${item}</li>`).join('')}</ul></li>`).join('')}</ul>
+  </div>
+</section>
+
 <section class="block center" id="price" data-say="price">
   <div class="wrap">
     <p class="kicker">${t.price.kicker}</p>

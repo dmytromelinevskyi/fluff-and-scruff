@@ -20,6 +20,8 @@ const same = [
   [/^look\.groups\.\d\.0$/, 'Time, Mac, Ukraine'],
   [/^made\.title$/, 'where it is made'],
   [/title\.0\.0$/, 'the first half of a title: the joke is in the second one'],
+  [/^all\.groups\.\d\.(0|1\.\d+)$/, 'the wall of everything he does: a plain list'],
+  [/^js\.hot$/, 'what the island itself says when the Mac is hot'],
   [/^privacy\.list\.\d\.0$/, 'what each line of Privacy is about'],
   [/^faq\.list\.\d\.0$/, 'plain questions'],
   [/^price\.(free|list\.\d+)$/, 'what the price list lists'],

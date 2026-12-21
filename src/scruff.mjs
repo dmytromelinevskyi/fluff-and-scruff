@@ -14,6 +14,8 @@ export const uk = {
     hint: 'Тицьни мишкою в острів. Бухлика чухати можна, але він попередив',
   },
   steps: [
+    { name: 'Прокинулись', title: [['Він усе бачить.'], ['І стібеться.']],
+      lead: 'Увіткнув зарядку, і він заздрить. Гучність на повну, і він згадує колишню. Мак кипить, і винен, звісно, ти зі своїми вкладками. Проспав чи не спиш о третій ночі? Помітить і це.', tags: ['На свята вдягається. Сам', 'Жене на перекур', 'По неділях підбиває ганьбу за тиждень'] },
     { name: 'Рідна хата', title: [['Вимкнуть світло?'], ['Пиво нагріється.']],
       lead: 'Введи адресу, і Бухлик покаже графік твого дому, а за пів години до відключення гаркне, щоб ти зарядив Мак. А з тривогою він не жартує: острів червоний, і ти марш в укриття.', tags: ['Тривоги. Тут без жартів', 'Світло: Київ і 21 область', 'Почому долар у банках', 'Податки ФОП, хай їм грець'] },
     { name: 'Типу робота', title: [['Буфер обміну.'], ['Бухлик усе бачив.']],
@@ -36,7 +38,8 @@ export const uk = {
     kicker: 'Шо ще вміє', title: [['Дивись,'], ['але не дихай.']],
     lead: 'У вирізі Мака вмістилося ще й це. Він як пузо, розтягується. Екрани справжні, тицяй.',
     groups: [
-      ['Шо Apple не доробила', [[, '⌘Tab для тих, хто губить вікна'], [, 'Підглянь у Док, поки ніхто не бачить'], [, 'Вигнати програму разом із барахлом'], [, 'Щоб робоче не відкрилось в особистому'], [, 'Кільце. Не обручальне, не бійся'], [, 'Гучність кожної програми. Заткни будь-кого']]],
+      ['Вікна й барахло', [[, '⌘Tab для тих, хто губить вікна'], [, 'Підглянь у Док, поки ніхто не бачить'], [, 'Вигнати програму разом із барахлом'], [, 'Щоб робоче не відкрилось в особистому'], [, 'Поставить програму й винесе за нею сміття']]],
+      ['Шо Apple не доробила', [[, 'Обведи, підпиши, замаж, поки шеф не бачить'], [, 'Пиво приїхало? Гаркне'], [, 'Пишеш «;хв», виходить брехня про п’ять хвилин'], [, 'Гучність кожної програми. Заткни будь-кого'], [, 'Монітор темніше. З похмілля саме те'], [, 'Кільце. Не обручальне, не бійся']]],
       ['Під лапою', [[, 'Головна, яку збираєш сам. Бухлик не допоможе'], [, 'Рядок, який думає замість тебе'], [, 'Усе, що ти копіював. Усе, чуєш?'], [, 'Полиця. Кидай, потім розгребеш'], [, 'Нотатки, щоб не забути, бо забудеш'], [, 'Караоке. Сусіди в захваті'], [, 'Сейф із картками. Бухлику не показуй']]],
       [, [[, 'Таймер на пельмені'], [, 'Помодоро. Робота, перекур, робота'], [, 'Зустрічі, з яких не втечеш']]],
       [, [[, 'Хто затупив: Claude, Codex чи Cursor'], [, 'Хто зжер Мак'], [, 'Швидкі дії для повільних людей'], [, 'Батарея й станції, поки світло є'], [, 'Сповіщення, які ти проспав']]],
@@ -60,6 +63,11 @@ export const uk = {
       [, 'Wi‑Fi напряму або iCloud, усе зашифровано. Друзі бачать твого звіра, модель Мака й рекорди. Пляшок не видно.'],
     ],
     note: 'Apple перевірила застосунок на шкідливий код. Шкідливий тут тільки характер. Робить усе одна людина в Україні.',
+  },
+  all: {
+    kicker: 'Гуртом', title: [['Ми порахували все,'], ['поки були тверезі.']],
+    lead: 'Без «Грошей», бо їх і так нема.',
+    groups: [, , , , , , , , ['Бухлик']],
   },
   price: {
     self: ['Бухлик', '1 пиво'],
@@ -104,6 +112,8 @@ export const uk = {
     address: 'Бар «Під вирізом», за рогом', page: 'uk.wikipedia.org/wiki/Пиво', where: 'Ну де ти сидиш?', pasted: 'Бачиш? Адресу бару я не гублю.',
     meet: '«Дизайн-рев’ю» через 5 хв. Штани вдягни.', won: 'Великий салат здох! Наливай, бля.',
     power: 'За пів години вирубають світло. Заряди Мак і допивай холодне!', alert: 'Тривога: м. Київ! Бігом в укриття, пиво потім.', over: 'Відбій: м. Київ! Живемо, бля.', guestLine: 'Чотири в ряд? Хто програв, той по пиво!',
+    all: 'І все це за пиво. Дешево віддаюсь.',
+    life: ['О, підзарядка. Мені б теж.', 'Гучно, як моя колишня.', 'Без фото, папараці.', 'Закрий ти ці вкладки, іроде.', 'П’ятниця! Нарешті!', 'Спати — для слабаків.'],
   },
 };
 
@@ -121,6 +131,8 @@ export const en = {
     hint: 'Poke the island. You can scratch Scruff, but you were warned',
   },
   steps: [
+    { name: 'Up, barely', title: [['He sees it all.'], ['And roasts it.']],
+      lead: 'Plug in the charger, and he’s jealous. Full volume, and he thinks of his ex. Your Mac boils, and it’s your tabs, obviously. On Friday evening he clocks out on the dot. Overslept or awake at three? He notices that, too.', tags: ['Dresses up for holidays. By himself', 'Sends you on a smoke break', 'Sums up the week’s shame on Sundays'] },
     { name: 'Work, allegedly', title: [['A clipboard.'], ['Scruff saw it all.']],
       lead: 'A plain ⌘V pastes only the last thing, because it’s dumb. Scruff keeps the last forty in the island: addresses, links, colors, files and that photo from the office party. One click, and it’s back on your clipboard.', tags: ['Screenshots, too', 'Text from pictures, even seeing double', 'A shelf for junk', 'Color picker'] },
     { name: 'Where did I put it', title: [['Lost a window?'], ['Under the beer.']],
@@ -141,7 +153,8 @@ export const en = {
     kicker: 'What else, damn it', title: [['Look.'], ['Don’t breathe on it.']],
     lead: 'All of this fits in the notch as well. It’s like a belly, it stretches. The screens are real, so poke away.',
     groups: [
-      ['What Apple forgot', [[, 'A ⌘Tab for people who lose windows'], [, 'Peek into the Dock, nobody’s looking'], [, 'Kick an app out, junk and all'], [, 'So work links stay at work'], [, 'A ring. Not that kind, relax'], [, 'A volume for every app. Shut anyone up']]],
+      ['Windows and junk', [[, 'A ⌘Tab for people who lose windows'], [, 'Peek into the Dock, nobody’s looking'], [, 'Kick an app out, junk and all'], [, 'So work links stay at work'], [, 'Installs an app, takes out its trash']]],
+      ['What Apple forgot', [[, 'Circle it, sign it, smudge it before the boss sees'], [, 'Beer’s here? He’ll bark'], [, 'Type “;5min”, get the usual lie'], [, 'A volume for every app. Shut anyone up'], [, 'A darker monitor, for the morning after'], [, 'A ring. Not that kind, relax']]],
       ['Within paw’s reach', [[, 'A Home you build yourself. Scruff won’t help'], [, 'A line that thinks so you don’t have to'], [, 'Everything you copied. Everything, hear me?'], [, 'A shelf. Dump it now, sort it never'], [, 'Notes, because you will forget'], [, 'Karaoke. Sorry, neighbors'], [, 'A vault for cards. Don’t show Scruff']]],
       [, [[, 'A timer for the dumplings'], [, 'Pomodoro: work, smoke, work'], [, 'Meetings you can’t dodge']]],
       [, [[, 'Who’s stuck: Claude, Codex or Cursor'], [, 'Who ate your Mac'], [, 'Quick actions for slow people'], [, 'Battery and stations, while there’s juice'], [, 'Notifications you slept through']]],
@@ -165,6 +178,11 @@ export const en = {
       [, 'Your email and password go to ecoflow.com once, to learn the account’s number. Scruff forgets the password at once, he’s good at that. After that it’s all Bluetooth.'],
     ],
     note: 'Apple has checked the app for malicious code. The only malicious thing here is the attitude. One person in Ukraine makes it.',
+  },
+  all: {
+    kicker: 'The whole lot', title: [['We counted everything'], ['while we were sober.']],
+    lead: 'Without Money. There isn’t any anyway.',
+    groups: [, , , , , , , , ['Scruff']],
   },
   price: {
     self: ['Scruff', '1 beer'],
@@ -208,5 +226,7 @@ export const en = {
     address: 'The Notch Pub, round the corner', page: 'en.wikipedia.org/wiki/Beer', where: 'So where are you sitting?', pasted: 'See? A pub’s address I never lose.',
     meet: '“Design review” in 5 min. Put some pants on.', won: 'The Great Salad is dead! Pour one, damn it.',
     power: 'The power dies in half an hour. Charge your Mac and drink it while it’s cold!', alert: 'Alert: Kyiv! Run to the shelter, beer later.', over: 'All clear: Kyiv! Still alive, damn it.', guestLine: 'Four in a Row? Loser buys the beer!',
+    all: 'All that for a beer. I’m a bargain.',
+    life: ['Oh, charging. I could use some too.', 'Loud as my ex.', 'No photos, paparazzi.', 'Close those tabs, you monster.', 'Friday! Finally!', 'Sleep is for the weak.'],
   },
 };

@@ -82,6 +82,8 @@ export function createMac(root, words) {
     pet(mood) { setMood(pet, mood); setMood(star, mood); },
     // On the first screen he stands in front of the Mac, big; to open the island he hops into the notch.
     hop(into) { root.style.setProperty('--hop', into ? 1 : 0); },
+    // Further down he lives in the notch; when he is the one to look at, he comes out again.
+    out(on) { root.classList.toggle('out', on); root.style.setProperty('--out', on ? 1 : 0); },
     // What time it is on this Mac: the clock and the sky.
     time(sky, text) { cam.dataset.sky = sky; shown = text; tick(); },
     big(mood) { setMood(big, mood); },
@@ -140,6 +142,7 @@ export function createMac(root, words) {
     key(...names) { keys.innerHTML = names.map((name) => `<kbd>${name}</kbd>`).join(''); keys.classList.add('on'); setTimeout(() => keys.classList.remove('on'), 1100); },
     pointer(x, y, ms = 700) { if (small()) return; cursor.style.setProperty('--ms', `${ms}ms`); cursor.style.setProperty('--x', x); cursor.style.setProperty('--y', y); cursor.classList.add('on'); },
     tap() { cursor.classList.add('down'); setTimeout(() => cursor.classList.remove('down'), 160); },
+    shake(on) { cam.classList.toggle('loud', on); },
     ring(x, y, w, h) { for (const [key, value] of Object.entries({ x, y, w, h })) ring.style.setProperty(`--${key}`, value); ring.classList.add('on'); },
     bits(kind, x, y) {
       const box = island.getBoundingClientRect(), unit = box.width / WIDE;
@@ -151,9 +154,9 @@ export function createMac(root, words) {
     reset() {
       island.classList.remove('is-open'); cam.classList.remove('opened');
       drop.clear();
-      film.pause(); film.classList.remove('on'); arcade.pause(); cam.classList.remove('playing');
+      film.pause(); film.classList.remove('on'); arcade.pause(); cam.classList.remove('playing', 'loud');
       [bar, panel, opened, note, chat, arcade, mark, keys, glow, cursor, guest, ring, flash].forEach((part) => part.classList.remove('on'));
-      stage.pet('idle'); stage.wing(); stage.hop(false); stage.near();
+      stage.pet('idle'); stage.wing(); stage.hop(false); stage.out(false); stage.near();
     },
   };
   const song = '<i class="cover"></i><span class="eq"><i></i><i></i><i></i><i></i></span>';
@@ -203,6 +206,27 @@ export function createMac(root, words) {
       stage.far(); stage.pointer(LEFT + 90, 17); await wait(850);
       cursor.classList.remove('on'); await stage.show('play'); await wait(6600);
       stage.close(); stage.pet('dancing'); await wait(2400);
+    },
+    // What happens to the Mac happens to him: the camera comes right up to the notch, and every moment brings another him.
+    async life(wait) {
+      const sign = (path, colour, text = '') => `<svg viewBox="0 0 8 8" fill="${colour}" shape-rendering="crispEdges"><path fill-rule="evenodd" d="${path}"/></svg>${text}`;
+      const moments = [
+        ['charging', 'day', '09:20', sign('M4 0h2v2H5v1h2v2H6v1H5v1H4v1H3V6h1V5H2V3h1V2h1z', '#ffd23f', '38%')],
+        ['earsCovered', 'day', '11:05', sign('M0 3h2v2H0zM2 2h1v4H2zM3 1h1v6H3zM5 3h1v2H5zM7 1h1v6H7z', '#fff', '100%'), 'loud'],
+        ['posing', 'day', '13:40', sign('M2 1h3v1h3v5H0V2h2zM3 3v2h2V3z', '#fff')],
+        ['hot', 'day', '16:10', sign('M3 0h2v5h1v2H5v1H3V7H2V5h1z', '#ff5a4a', `<b class="hot">${words.hot}</b>`), '', '#ff6a2a'],
+        ['dancing', 'dusk', '18:00', song],
+        [isScruff() ? 'laughing' : 'yawning', 'night', '03:00', sign('M3 0h3v1H5v1H4v3h1v1h2v1H6v1H3V7H2V6H1V2h1V1h1z', '#ffe9a8', '03:00')],
+      ];
+      moments.forEach(([mood]) => preload(who(), mood));
+      stage.out(true); await wait(900);
+      for (const [index, [mood, sky, hour, wing, stir, glow]] of moments.entries()) {
+        stage.time(sky, hour); stage.wing(wing, 330); stage.glow(glow);
+        if (mood === 'posing') { flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on'); }
+        stage.pet(mood); stage.shake(stir === 'loud'); await wait(250);
+        stage.say(words.life[index]); await wait(2750);
+      }
+      stage.shake(false); stage.hush(); stage.out(false); await wait(700);
     },
     async who(wait) {
       await wait(500);
@@ -305,9 +329,9 @@ export function createMac(root, words) {
     },
   };
   // The day goes by on the Mac as well: what each scene finds in the sky and on the clock.
-  const hours = { hero: ['morning', '09:00'], ukraine: ['day', '10:30'], copy: uk ? ['day', '12:15'] : ['day', '10:15'], call: uk ? ['day', '14:00'] : ['day', '13:00'], windows: uk ? ['day', '13:00'] : ['day', '11:30'], who: ['dusk', '17:30'], games: ['night', '20:30'] };
+  const hours = { hero: ['morning', '09:00'], life: ['day', '09:20'], ukraine: ['day', '10:30'], copy: uk ? ['day', '12:15'] : ['day', '10:15'], call: uk ? ['day', '14:00'] : ['day', '13:00'], windows: uk ? ['day', '13:00'] : ['day', '11:30'], who: ['dusk', '17:30'], games: ['night', '20:30'] };
   // With «reduce motion» a step is one picture: what its scene comes to.
-  const poses = { hero: 'clipboard', call: 'sound', who: 'pet', copy: 'clipboard', windows: 'actions', games: 'games', ukraine: 'light' };
+  const poses = { hero: 'clipboard', life: 'pet', call: 'sound', who: 'pet', copy: 'clipboard', windows: 'actions', games: 'games', ukraine: 'light' };
 
   async function play(name) {
     const mine = ++run;
@@ -331,9 +355,9 @@ export function createMac(root, words) {
     visiting = true; run++;
     const name = poses[scene];
     [bar, panel, opened, note, chat, arcade, mark, keys, cursor, glow].forEach((part) => part.classList.remove('on'));
-    arcade.pause(); cam.classList.remove('playing'); stage.wing();
+    arcade.pause(); cam.classList.remove('playing', 'loud'); stage.wing();
     stage.big('happy');
-    if (scene === 'hero') stage.hop(true);
+    stage.out(false); if (scene === 'hero') stage.hop(true);
     await stage.open(name);
   }
   function leave() { if (visiting) { visiting = false; play(scene); } }
