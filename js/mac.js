@@ -224,9 +224,11 @@ export function createMac(root, words) {
         stage.time(sky, hour); stage.wing(wing, 330); stage.glow(glow);
         if (mood === 'posing') { flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on'); }
         stage.pet(mood); stage.shake(stir === 'loud'); await wait(250);
-        stage.say(words.life[index]); await wait(2750);
+        stage.say(words.life[index]); await wait(2450);
+        // His last words are gone before he takes the next pose.
+        stage.hush(); await wait(350);
       }
-      stage.shake(false); stage.hush(); stage.out(false); await wait(700);
+      stage.shake(false); stage.out(false); await wait(700);
     },
     async who(wait) {
       await wait(500);
