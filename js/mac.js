@@ -129,6 +129,9 @@ export function createMac(root, words) {
       opened.classList.remove('on'); await picture(name);
       opened.src = url(name); await ready(opened); opened.classList.add('on');
     },
+    // The same window a moment later, and what a poke does to it.
+    async turn(name) { await picture(name); opened.src = url(name); await ready(opened); },
+    nudge() { opened.animate({ translate: ['0', '1.6% 0', '-1% 0', '0', '1.6% 0', '-1% 0', '0', '1.6% 0', '0'] }, { duration: 900, easing: 'ease-out' }); },
     // What was copied goes up into the notch: from where on the desktop, and what it looks like.
     fly(look, x, y) {
       const thing = document.createElement('div');
@@ -156,7 +159,7 @@ export function createMac(root, words) {
       drop.clear();
       film.pause(); film.classList.remove('on'); arcade.pause(); cam.classList.remove('playing', 'loud');
       [bar, panel, opened, note, chat, arcade, mark, keys, glow, cursor, guest, ring, flash].forEach((part) => part.classList.remove('on'));
-      stage.pet('idle'); stage.wing(); stage.hop(false); stage.out(false); stage.near();
+      opened.classList.remove('talk'); stage.pet('idle'); stage.wing(); stage.hop(false); stage.out(false); stage.near();
     },
   };
   const song = '<i class="cover"></i><span class="eq"><i></i><i></i><i></i><i></i></span>';
@@ -267,6 +270,29 @@ export function createMac(root, words) {
       stage.say(words.pasted); await wait(3600);
     },
     // Five minutes before a meeting: in with one click, the music down and the call up.
+    // A friend writes from the notch, gets no answer and pokes; then the pet comes in person.
+    async chat(wait) {
+      const [who, name, line] = words.friend;
+      for (const step of [1, 2, 3, 4, 5, 6]) picture(`talk${step}`);
+      preload(who, 'walking'); preload(who, 'love');
+      await wait(500);
+      stage.pet('surprised'); stage.say(line, name); await wait(2600);
+      stage.pointer(620, 330, 10); await wait(100); stage.pointer(480, 62); await wait(750);
+      stage.tap(); stage.hush(); stage.pet('happy');
+      // Near enough to read, and down the talk as it goes.
+      const down = (y) => stage.look(small() ? 2.45 : 1.85, MIDDLE, y);
+      down(218);
+      opened.classList.add('talk'); await stage.window('talk1'); cursor.classList.remove('on'); await wait(1300);
+      await stage.turn('talk2'); await wait(1700);
+      stage.nudge(); await stage.turn('talk3'); await wait(1700);
+      await stage.turn('talk4'); down(312); stage.pet('angry'); await wait(2600);
+      await stage.turn('talk5'); await wait(1800);
+      await stage.turn('talk6'); await wait(1100);
+      opened.classList.remove('on'); stage.near();
+      guest.dataset.who = who; setMood(guest, 'walking'); guest.classList.add('on'); stage.wing('', 330); await wait(1300);
+      setMood(guest, 'love'); stage.pet('love'); stage.say(words.visit); await wait(3600);
+      stage.hush(); guest.classList.remove('on'); await wait(600);
+    },
     async call(wait) {
       stage.wing(song, 318); stage.pet('dancing'); await wait(1800);
       stage.pet('surprised'); stage.say(words.meet); await wait(3400);
@@ -310,7 +336,7 @@ export function createMac(root, words) {
     async games(wait) {
       roll(arcade, 'strike').then(() => { if (!cam.classList.contains('playing')) arcade.pause(); });
       await wait(500);
-      stage.pet('surprised'); guest.classList.add('on'); setMood(guest, 'walking'); stage.wing('', 330); await wait(1300);
+      guest.dataset.who = 'kitty'; stage.pet('surprised'); guest.classList.add('on'); setMood(guest, 'walking'); stage.wing('', 330); await wait(1300);
       setMood(guest, 'love'); stage.pet('love');
       stage.say(words.guestLine, words.guest); await wait(3000);
       stage.hush(); stage.pointer(595, 250, 10); await wait(100); stage.pointer(465, 18); await wait(750);
@@ -331,9 +357,9 @@ export function createMac(root, words) {
     },
   };
   // The day goes by on the Mac as well: what each scene finds in the sky and on the clock.
-  const hours = { hero: ['morning', '09:00'], life: ['day', '09:20'], ukraine: ['day', '10:30'], copy: uk ? ['day', '12:15'] : ['day', '10:15'], call: uk ? ['day', '14:00'] : ['day', '13:00'], windows: uk ? ['day', '13:00'] : ['day', '11:30'], who: ['dusk', '17:30'], games: ['night', '20:30'] };
+  const hours = { hero: ['morning', '09:00'], life: ['day', '09:20'], ukraine: ['day', '10:30'], copy: uk ? ['day', '11:40'] : ['day', '10:15'], call: uk ? ['day', '14:00'] : ['day', '13:00'], chat: ['day', uk ? '12:45' : '12:15'], windows: uk ? ['day', '13:30'] : ['day', '11:30'], who: ['dusk', '17:30'], games: ['night', '20:30'] };
   // With «reduce motion» a step is one picture: what its scene comes to.
-  const poses = { hero: 'clipboard', life: 'pet', call: 'sound', who: 'pet', copy: 'clipboard', windows: 'actions', games: 'games', ukraine: 'light' };
+  const poses = { hero: 'clipboard', life: 'pet', call: 'sound', who: 'pet', copy: 'clipboard', chat: 'friends', windows: 'actions', games: 'games', ukraine: 'light' };
 
   async function play(name) {
     const mine = ++run;

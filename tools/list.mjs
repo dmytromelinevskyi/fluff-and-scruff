@@ -61,6 +61,9 @@ export const shots = {
   editor: { flag: '--render-demo-editor' },
   snippets: { flag: '--render-settings', after: () => ['snippets'] },
   dmg: { flag: '--render-demo-dmg' },
+  // The talk with a friend, a line further in every picture, and a group's one.
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((step) => [`talk${step}`, { flag: '--render-chat', env: { FLUFF_RENDER_FRIENDS: '1', FLUFF_RENDER_FRAME: '1', FLUFF_RENDER_HEIGHT: '590', FLUFF_RENDER_CHAT: `${step}` } }])),
+  group: { flag: '--render-chat', env: { FLUFF_RENDER_FRIENDS: '1', FLUFF_RENDER_FRAME: '1', FLUFF_RENDER_HEIGHT: '462', FLUFF_RENDER_GROUP: '1' } },
   // The same made-up windows, open on the desktop.
   list: { flag: '--render-demo-window', after: () => ['list'] },
   photo: { flag: '--render-demo-window', after: () => ['photo'] },
