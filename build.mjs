@@ -121,9 +121,8 @@ function page(t) {
 <meta name="twitter:card" content="summary_large_image">
 <script>{const html=document.documentElement;html.classList.add('js');if(/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))html.classList.add('phone');try{if(localStorage.fluffMode==='scruff')html.classList.add('scruff')}catch{}}</script>
 <script type="importmap">${modules}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap">
+${readdirSync(new URL('assets/fonts/', import.meta.url)).filter((file) => file.endsWith(`${t.lang === 'uk' ? '-cyrillic' : '-latin'}.woff2`)).map((file) => `<link rel="preload" as="font" type="font/woff2" href="assets/fonts/${file}" crossorigin>`).join('\n')}
+<link rel="stylesheet" href="${stamp('css/fonts.css')}">
 <link rel="stylesheet" href="${stamp('css/site.css')}">
 </head>
 <body>
