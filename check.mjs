@@ -14,6 +14,7 @@ const same = [
   [/^nav\.\d\.0$|^nav\.1\.1$/, 'anchors, and «18+»'],
   [/^phone\.short$/, 'one word on the phone’s button'],
   [/^hero\.brew$|^hero\.tags\.[12]$/, 'a command and the system it needs'],
+  [/^hero\.jobs\.\d\.0$/, 'anchors of the steps'],
   [/^steps\.\d\.(id|time)$|^scruff\.time$/, 'hours'],
   [/^steps\.\d\.tags\.\d$/, 'names of apps and plain facts'],
   [/^look\.groups\.\d\.1\.\d\.0$/, 'names of pictures'],

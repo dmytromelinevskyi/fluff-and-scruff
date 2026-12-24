@@ -115,6 +115,10 @@ html.scruff .sober { display: none; }
 .js .hero-copy :is(.word, .up), .js .hero-copy.seen :is(.word, .up) { opacity: 1; transform: none; transition: none; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; font-size: 14px; }
 .tags li { padding: 7px 13px; border-radius: 10px; background: oklch(100% 0 0 / 0.055); color: var(--soft); }
+.jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; margin-top: 28px; font-size: 16px; font-weight: 600; }
+.jobs a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 6px 0; border-bottom: 1px solid oklch(100% 0 0 / 0.12); color: var(--ink, inherit); text-decoration: none; }
+.jobs a::after { content: "↓"; color: var(--muted); transition: translate 0.2s; }
+@media (hover: hover) { .jobs a:hover::after { translate: 0 3px; } }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 16.5px; text-decoration: none; padding: 16px 24px; border-radius: 17px; transition: background 0.25s, border-color 0.25s, transform 0.35s var(--spring); }
 .button:active { transform: scale(0.97); }
@@ -259,6 +263,8 @@ html.scruff .sober { display: none; }
 .ring { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); border-radius: calc(12 * var(--u)); box-shadow: 0 0 0 calc(2 * var(--u)) var(--hot); opacity: 0; transition: opacity 0.25s; }
 .ring.on { opacity: 1; }
 .glow { position: absolute; left: 50%; top: 0; translate: -50% 0; width: calc(281 * var(--u)); height: calc(32 * var(--u)); border-radius: 0 0 calc(12 * var(--u)) calc(12 * var(--u)); opacity: 0; transition: opacity 0.5s, background 0.5s; background: var(--c, #ff2626); filter: blur(calc(14 * var(--u))); }
+.edges { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.5s; box-shadow: inset 0 0 calc(70 * var(--u)) calc(6 * var(--u)) rgba(255, 36, 36, 0.75); }
+.edges.on { opacity: 1; animation: pulse 1.5s ease-in-out infinite alternate; }
 .glow.on { opacity: 1; animation: pulse 1.5s ease-in-out infinite alternate; }
 @keyframes pulse { to { opacity: 0.45; } }
 /* The app's own films: the money room in the island, Fluff Strike over the whole screen. */
@@ -278,6 +284,7 @@ html.scruff .sober { display: none; }
 }
 .thing u { width: calc(14 * var(--u)); aspect-ratio: 1; border-radius: 50%; background: #2f7de1; }
 .thing s { width: calc(20 * var(--u)); aspect-ratio: 1; border-radius: calc(6 * var(--u)); background: #8cdbc7; }
+.thing em.paper { background: linear-gradient(#e4e2db 22%, #f8f7f3 22% 34%, #e9e7e0 34% 52%, #f8f7f3 52% 62%, #e9e7e0 62% 80%, #f8f7f3 80%); }
 .thing em { width: calc(150 * var(--u)); height: calc(94 * var(--u)); margin: calc(-3 * var(--u)) calc(-8 * var(--u)); border-radius: calc(6 * var(--u)); background: linear-gradient(#262049, #5a3a7a 45%, #c96a78 80%, #eda06e); }
 /* The drop: js/drop.js draws it, as the app does. Its top is the island's edge. */
 .drop { position: absolute; left: 0; top: calc(32 * var(--u)); width: 0; height: 0; z-index: 1; pointer-events: none; visibility: hidden; color: #fff; font-family: system-ui, -apple-system, sans-serif; white-space: normal; }

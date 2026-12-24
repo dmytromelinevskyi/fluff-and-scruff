@@ -18,7 +18,7 @@ const run = (file, args, env) => new Promise((done, fail) => execFile(file, args
 
 const jobs = [];
 for (const [name, shot] of Object.entries(shots)) {
-  if (only.length && !only.includes(name)) continue;
+  if (shot.still || only.length && !only.includes(name)) continue;
   for (const lang of shot.langs || ['uk', 'en']) for (const who of ['fluff', 'scruff']) jobs.push({ name, shot, lang, who });
 }
 async function draw({ name, shot, lang, who }) {

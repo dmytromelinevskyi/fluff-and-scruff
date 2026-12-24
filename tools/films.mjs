@@ -24,12 +24,19 @@ await Promise.all(jobs.map(async ({ file, takes, lang, who }) => {
   await Promise.all(takes.map(async (take, i) => {
     await slot();
     mkdirSync(join(folder, `${file}-${i}`));
-    await run(app, ['--render-island', join(folder, `${file}-${i}`, 'f.png'), take.tab], { ...stage(lang, who), ...take.env, FLUFF_RENDER_FILM: `${rate},${take.seconds}` });
+    const png = join(folder, `${file}-${i}`, 'f.png');
+    await run(app, take.rooms ? ['--render-rooms', png, 'film', ...take.rooms] : ['--render-island', png, take.tab], { ...stage(lang, who), ...take.env, FLUFF_RENDER_FILM: `${rate},${take.seconds}` });
     leave();
   }));
   const inputs = takes.flatMap((take, i) => ['-framerate', `${rate}`, '-start_number', `${(take.skip || 0) * rate}`, '-i', join(folder, `${file}-${i}`, 'f.%03d.png')]);
   const cuts = takes.map(({ crop }, i) => `[${i}]${crop ? `crop=${crop[2]}:${crop[3]}:${crop[0]}:${crop[1]},scale=1488:916:flags=lanczos,` : ''}format=yuv420p,setsar=1[v${i}]`).join(';');
-  await run('ffmpeg', ['-v', 'error', '-y', ...inputs, '-filter_complex', `${cuts};${takes.map((_, i) => `[v${i}]`).join('')}concat=n=${takes.length}[v]`, '-map', '[v]', '-c:v', 'libx264', '-crf', '23', '-preset', 'slow', '-movflags', '+faststart', '-an', join(out, `${file}.mp4`)]);
+  await run('ffmpeg', ['-v', 'error', '-y', ...inputs, '-filter_complex', `${cuts};${takes.map((_, i) => `[v${i}]`).join('')}concat=n=${takes.length}${takes[0].wide ? `,scale=${takes[0].wide}:-2:flags=lanczos` : ''}[v]`, '-map', '[v]', '-c:v', 'libx264', '-crf', `${takes[0].crf || 23}`, '-preset', 'slow', '-movflags', '+faststart', '-an', join(out, `${file}.mp4`)]);
+  // The gallery's picture of it, where the app has no still one.
+  if (takes[0].still) {
+    const still = join(folder, `${file}.png`);
+    await run('ffmpeg', ['-v', 'error', '-y', '-ss', `${takes[0].still}`, '-i', join(out, `${file}.mp4`), '-frames:v', '1', still]);
+    await run('cwebp', ['-quiet', '-q', '88', '-m', '6', still, '-o', join(root, 'assets/tabs', `${file}.webp`)]);
+  }
 }));
 rmSync(folder, { recursive: true });
 console.log(`${jobs.length} films`);

@@ -72,6 +72,7 @@ const mac = (t) => `
     <div class="dockbar" aria-hidden="true"><img src="${stamp('assets/dock.webp')}" alt="" width="772" height="100"></div>
     <div class="panel" aria-hidden="true"></div>
     <div class="keys" aria-hidden="true"></div>
+    <div class="edges" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true"></div>
     <div class="island" data-island>
       <div class="closed">
@@ -155,6 +156,7 @@ ${readdirSync(new URL('assets/fonts/', import.meta.url)).filter((file) => file.e
       <p class="lead up">${t.hero.lead}</p>
       <div class="actions up">${get(t, t.hero.cta)}</div>
       <p class="by-phone up">${t.phone.note}</p>
+      <ul class="jobs up" aria-label="${only(t.hero.jobsLabel, 'fluff')}">${t.hero.jobs.map(([id, text]) => `<li><a href="#${id}">${text}</a></li>`).join('')}</ul>
       <div class="up desk-only">${brew(t)}</div>
       <ul class="tags up">${t.hero.tags.map((tag) => `<li>${tag}</li>`).join('')}</ul>
     </div>
@@ -201,6 +203,19 @@ ${t.steps.map((step, index) => `  <section class="step" id="${step.id}" data-sce
   </div>
 </section>
 
+<section class="block center" id="price" data-say="price">
+  <div class="wrap">
+    <p class="kicker">${t.price.kicker}</p>
+    <h2 class="title huge">${lines(t.price.title)}</h2>
+    <ul class="receipt up">${[...t.price.list.map((name) => [name, t.price.free]), t.price.self].map(([name, cost]) => `<li><span>${name}</span><i></i><b>${cost}</b></li>`).join('')}</ul>
+    <div class="plans">
+      <div class="plan main up"><h3>${t.price.install}</h3><p>${t.price.installText}</p>${get(t, t.hero.cta)}</div>
+      <div class="plan up desk-only"><h3>${t.price.terminal}</h3><p>${t.price.terminalText}</p>${brew(t)}</div>
+      <div class="plan up"><h3>${t.price.thanks}</h3><p>${t.price.thanksText}</p><a class="button ghost" href="${jar}" target="_blank" rel="noopener">${t.price.jar}</a></div>
+    </div>
+  </div>
+</section>
+
 ${t.made ? `<aside class="made"><div class="wrap"><i class="flag" aria-hidden="true"></i><p><b>${t.made.title}.</b> ${t.made.text}</p></div></aside>
 ` : ''}<section class="block" id="privacy">
   <div class="wrap">
@@ -220,19 +235,6 @@ ${t.made ? `<aside class="made"><div class="wrap"><i class="flag" aria-hidden="t
       <div><p class="kicker">${t.all.kicker}</p><h2 class="title">${lines(t.all.title)}</h2><p class="lead up">${t.all.lead}</p></div>
     </div>
     <ul class="wall">${t.all.groups.map(([name, list]) => `<li class="up"><h3>${name}</h3><ul>${list.map((item) => `<li>${item}</li>`).join('')}</ul></li>`).join('')}</ul>
-  </div>
-</section>
-
-<section class="block center" id="price" data-say="price">
-  <div class="wrap">
-    <p class="kicker">${t.price.kicker}</p>
-    <h2 class="title huge">${lines(t.price.title)}</h2>
-    <ul class="receipt up">${[...t.price.list.map((name) => [name, t.price.free]), t.price.self].map(([name, cost]) => `<li><span>${name}</span><i></i><b>${cost}</b></li>`).join('')}</ul>
-    <div class="plans">
-      <div class="plan main up"><h3>${t.price.install}</h3><p>${t.price.installText}</p>${get(t, t.hero.cta)}</div>
-      <div class="plan up desk-only"><h3>${t.price.terminal}</h3><p>${t.price.terminalText}</p>${brew(t)}</div>
-      <div class="plan up"><h3>${t.price.thanks}</h3><p>${t.price.thanksText}</p><a class="button ghost" href="${jar}" target="_blank" rel="noopener">${t.price.jar}</a></div>
-    </div>
   </div>
 </section>
 

@@ -15,7 +15,8 @@ export const shots = {
   levels: { tab: 'levels' },
   games: { tab: 'games' },
   play: { tab: 'games', env: { FLUFF_RENDER_GAME: 'jump' } },
-  strike: { tab: 'games', env: { FLUFF_RENDER_GAME: 'strike', FLUFF_RENDER_FULL: '1' }, crop: [684, 330, 2032, 1270] },
+  // A still of the film: tools/films.mjs makes it.
+  strike: { still: true },
   friends: { tab: 'friends', env: { FLUFF_RENDER_FRIENDS: '1' } },
   music: { tab: 'music', env: { FLUFF_RENDER_TRACK: '1' } },
   sound: { tab: 'sound' },
@@ -71,7 +72,6 @@ export const shots = {
   address: { flag: '--render-window', after: () => ['light'], env: { FLUFF_RENDER_ADDRESS: 'found' } },
 };
 // Pictures that live: `node tools/films.mjs`. Several takes are one after another; a crop is x, y, width, height of the frame.
-const strike = { FLUFF_RENDER_GAME: 'strike', FLUFF_RENDER_FULL: '1' };
 export const films = {
   // One game after another, played by a bot; Scruff has one of his own. A take may be only for one of them.
   play: [
@@ -81,8 +81,6 @@ export const films = {
     { tab: 'games', env: { FLUFF_RENDER_GAME: 'four', FLUFF_RENDER_FRIENDS: '1' }, seconds: 3, rate: 24 },
   ],
   money: [{ tab: 'money', env: { ...open, FLUFF_RENDER_ROOM: 'steal,0' }, seconds: 7.6 }],
-  strike: [
-    { tab: 'games', env: strike, seconds: 5, crop: [0, 425, 2060, 1268] },
-    { tab: 'games', env: { ...strike, FLUFF_RENDER_STRIKE: 'boss', FLUFF_RENDER_STRIKE_STAGE: '1' }, seconds: 6, skip: 1, crop: [776, 300, 2248, 1384] },
-  ],
+  // The new Fluff Strike, driven by the app's own checks: the race in carts, then the way down the mountain with its loop.
+  strike: [{ rooms: ['race2,5'], rate: 30, crop: [20, 40, 1330, 818], still: 5.8, wide: 1200, crf: 30 }, { rooms: ['down2,7'], crop: [20, 40, 1330, 818] }],
 };
