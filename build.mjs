@@ -5,7 +5,7 @@ import * as sober from './src/strings.mjs';
 import * as drunk from './src/scruff.mjs';
 import { WIDTH, HEIGHT, shots } from './tools/list.mjs';
 
-const site = 'https://dmytromelinevskyi.github.io/fluff-and-scruff/';
+const site = 'https://fluffandscruff.app/';
 const dmg = 'https://github.com/dmytromelinevskyi/fluff-and-scruff-releases/releases/latest/download/Fluff-and-Scruff.dmg';
 const jar = 'https://send.monobank.ua/jar/3Ww1VTnsvM';
 const releases = 'https://github.com/dmytromelinevskyi/fluff-and-scruff-releases/releases';
