@@ -72,6 +72,7 @@ const mac = (t) => `
     <div class="dockbar" aria-hidden="true"><img src="${stamp('assets/dock.webp')}" alt="" width="772" height="100"></div>
     <div class="panel" aria-hidden="true"></div>
     <div class="keys" aria-hidden="true"></div>
+    <div class="dark" aria-hidden="true"></div>
     <div class="edges" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true"></div>
     <div class="island" data-island>

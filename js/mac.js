@@ -154,8 +154,18 @@ export function createMac(root, words) {
     },
     wing(html = '', width = 281) { iw = width; right.innerHTML = html; island.style.setProperty('--iw', width); glow.style.width = `calc(${width} * var(--u))`; },
     glow(colour) { glow.classList.toggle('on', !!colour); if (colour) glow.style.setProperty('--c', colour); },
-    // An alert lights the edges of the screen as well.
-    edges(on) { edges.classList.toggle('on', on); },
+    // An alert lights the edges of the screen as well, and so does the power when it is back, warmly.
+    edges(on, colour = 'rgba(255, 36, 36, 0.75)') { edges.classList.toggle('on', on); if (on) edges.style.setProperty('--e', colour); },
+    // The room goes dark with the power; a candle gives a little of it back.
+    dark(level) { cam.style.setProperty('--dark', level); if (!level) cam.style.setProperty('--candle', 0); },
+    // The app's own bulb or candle beside him (assets/light.webp), and the time that is left.
+    light(thing, left = '') {
+      const flame = thing.startsWith('candle'), column = flame ? 3 + (5 - thing.slice(6)) * 2 : ['on', 'dim', 'off'].indexOf(thing);
+      if (iw !== 330) stage.wing('<i class="bulb"></i><time></time>', 330);
+      const bulb = right.querySelector('.bulb');
+      bulb.style.setProperty('--n', column); bulb.classList.toggle('flame', flame); cam.style.setProperty('--candle', flame ? 1 : 0);
+      right.querySelector('time').textContent = left;
+    },
     key(...names) { keys.innerHTML = names.map((name) => `<kbd>${name}</kbd>`).join(''); keys.classList.add('on'); setTimeout(() => keys.classList.remove('on'), 1100); },
     pointer(x, y, ms = 700) { if (small()) return; cursor.style.setProperty('--ms', `${ms}ms`); cursor.style.setProperty('--x', x); cursor.style.setProperty('--y', y); cursor.classList.add('on'); },
     tap() { cursor.classList.add('down'); setTimeout(() => cursor.classList.remove('down'), 160); },
@@ -173,6 +183,7 @@ export function createMac(root, words) {
       drop.clear();
       film.pause(); film.classList.remove('on'); arcade.pause(); cam.classList.remove('playing', 'loud');
       [bar, panel, opened, note, chat, job, mobile, arcade, mark, keys, glow, edges, cursor, guest, ring, flash].forEach((part) => part.classList.remove('on'));
+      stage.dark(0);
       opened.classList.remove('talk'); stage.lid(false); stage.pet('idle'); stage.wing(); stage.hop(false); stage.out(false); stage.near();
     },
   };
@@ -355,9 +366,23 @@ export function createMac(root, words) {
       stage.tap(); stage.away(); stage.pet('happy'); if (small()) stage.look(1.5, MIDDLE, 260); await stage.window('tickets'); await wait(2900);
     },
     async ukraine(wait) {
-      await wait(500);
-      stage.pet('surprised'); stage.say(words.power); await wait(4000);
-      stage.hush(); stage.pet('idle'); await wait(900);
+      stage.time('morning', '08:30'); await wait(500);
+      stage.pet('surprised'); stage.say(words.power); await wait(3600);
+      // As on the closed island: the last ten minutes are counted, then a candle burns down until the hour it comes back.
+      stage.hush(); stage.pet('idle'); await wait(500);
+      stage.time('morning', '08:50');
+      for (const left of ['10:00', '9:59', '9:58']) { stage.light('on', left); await wait(750); }
+      for (const left of [5, 4, 3, 2, 1]) { stage.light(left % 2 ? 'dim' : 'on', `0:0${left}`); await wait(420); }
+      stage.time('morning', '09:00'); stage.light('off'); stage.dark(0.85); stage.pet('surprised'); await wait(1100);
+      stage.dark(0.6); stage.pet('idle');
+      for (let step = 0; step <= 24; step++) {
+        const left = 240 - step * 10;
+        if (step === 12) stage.time('day', '11:00');
+        stage.light(`candle${Math.min(5, Math.floor(left / 40))}`, `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`); await wait(190);
+      }
+      stage.time('day', '13:00'); stage.light('on'); stage.dark(0); stage.far(); stage.edges(true, 'rgba(255, 200, 90, 0.8)'); stage.pet('happy'); stage.say(words.lit); await wait(1500);
+      stage.edges(false); await wait(2100);
+      stage.hush(); stage.wing(); stage.near(); stage.pet('idle'); await wait(900);
       // A red one: a missile by the camera, and the edges of the screen are lit.
       stage.far(); stage.edges(true); stage.wing(sign('M4 0h1v1H4zM0 7h8v1H0zM1 5h7v2H1zM2 3h5v2H2zM3 1h3v2H3zM4 3v2h1V3zM4 6v1h1V6z', '#ff4136') + sign('M6 0h2v2H7v1H6v1H5v1H4v1H3v2H2V6H0V5h2V4h1V3h1V2h1V1h1z', '#fff'), 330);
       stage.pet('hiding'); stage.glow('#ff2424'); stage.say(words.alert, undefined, 'alarm'); await wait(4200);
@@ -441,7 +466,7 @@ export function createMac(root, words) {
     visiting = true; run++;
     const name = poses[scene];
     [bar, panel, opened, note, chat, job, mobile, arcade, mark, keys, cursor, glow, edges].forEach((part) => part.classList.remove('on'));
-    arcade.pause(); cam.classList.remove('playing', 'loud'); stage.lid(false); stage.wing();
+    stage.dark(0); arcade.pause(); cam.classList.remove('playing', 'loud'); stage.lid(false); stage.wing();
     stage.big('happy');
     stage.out(false); if (scene === 'hero') stage.hop(true);
     await stage.open(name);

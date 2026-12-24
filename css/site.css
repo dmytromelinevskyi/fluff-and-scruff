@@ -253,7 +253,7 @@ html.scruff .sober { display: none; }
 @keyframes eq { to { transform: scaleY(1); } }
 .spark { width: calc(17 * var(--u)); color: #d97757; }
 .right time { font-variant-numeric: tabular-nums; }
-.right .wait { color: #f6c945; }
+.right .wait, .bulb + time { color: #f6c945; }
 .open { position: absolute; left: 50%; top: 0; translate: -50% 0; width: calc(846 * var(--u)); height: calc(342 * var(--u)); opacity: 0; transition: opacity 0.18s; pointer-events: none; }
 .is-open .open { opacity: 1; transition: opacity 0.35s 0.16s; pointer-events: auto; }
 .shot { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.22s; }
@@ -263,7 +263,7 @@ html.scruff .sober { display: none; }
 .ring { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); border-radius: calc(12 * var(--u)); box-shadow: 0 0 0 calc(2 * var(--u)) var(--hot); opacity: 0; transition: opacity 0.25s; }
 .ring.on { opacity: 1; }
 .glow { position: absolute; left: 50%; top: 0; translate: -50% 0; width: calc(281 * var(--u)); height: calc(32 * var(--u)); border-radius: 0 0 calc(12 * var(--u)) calc(12 * var(--u)); opacity: 0; transition: opacity 0.5s, background 0.5s; background: var(--c, #ff2626); filter: blur(calc(14 * var(--u))); }
-.edges { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.5s; box-shadow: inset 0 0 calc(70 * var(--u)) calc(6 * var(--u)) rgba(255, 36, 36, 0.75); }
+.edges { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.5s; box-shadow: inset 0 0 calc(70 * var(--u)) calc(6 * var(--u)) var(--e, rgba(255, 36, 36, 0.75)); }
 .edges.on { opacity: 1; animation: pulse 1.5s ease-in-out infinite alternate; }
 .glow.on { opacity: 1; animation: pulse 1.5s ease-in-out infinite alternate; }
 @keyframes pulse { to { opacity: 0.45; } }
@@ -302,6 +302,13 @@ html.scruff .sober { display: none; }
 /* The volume is all the way up: the whole Mac trembles. */
 .loud .island, .loud .drop { animation: loud 0.12s linear infinite; }
 @keyframes loud { 25% { margin-left: calc(-1.2 * var(--u)); } 75% { margin-left: calc(1.2 * var(--u)); } }
+.cam > .dark { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--dark, 0); transition: opacity 0.4s; background: radial-gradient(circle at 50% 0, rgba(0, 0, 0, 0.45), #000 85%); }
+.cam > .dark::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 70%; opacity: var(--candle, 0); transition: opacity 0.6s; background: radial-gradient(ellipse 34% 80% at 41% 0, rgba(255, 190, 90, 0.75), transparent); }
+/* The bulb and the candle of the app: 36 pixels each in one strip, the candle's flame in two frames. */
+.bulb { position: absolute; left: calc(46 * var(--u)); top: calc(6 * var(--u)); width: calc(18 * var(--u)); aspect-ratio: 1; background: url("../assets/light.webp") calc(var(--n) * 100% / 14) 0 / 1500% 100% no-repeat; image-rendering: pixelated; flex: none; }
+.bulb.flame { animation: flame 0.5s step-end infinite; }
+.bulb.flame::before { content: ''; position: absolute; inset: calc(-21 * var(--u)); background: radial-gradient(circle closest-side, rgba(255, 200, 90, 0.4), transparent); }
+@keyframes flame { 50% { background-position-x: calc((var(--n) + 1) * 100% / 14); } }
 .right svg { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
 .right .hot { color: #ff7a68; font-weight: 600; }
 @keyframes flash { 10% { opacity: 0.85; } }
