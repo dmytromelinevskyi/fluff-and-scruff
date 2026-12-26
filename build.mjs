@@ -9,6 +9,8 @@ const site = 'https://fluffandscruff.app/';
 const dmg = 'https://github.com/dmytromelinevskyi/fluff-and-scruff-releases/releases/latest/download/Fluff-and-Scruff.dmg';
 const jar = 'https://send.monobank.ua/jar/3Ww1VTnsvM';
 const releases = 'https://github.com/dmytromelinevskyi/fluff-and-scruff-releases/releases';
+// Cloudflare Web Analytics: visits without cookies, told about in Privacy. The token isn't a secret, every page shows it.
+const counter = 'da47a8f611fc420faacee7eecdfa5cd6';
 const stamp = (file) => `${file}?v=${createHash('sha1').update(readFileSync(new URL(file, import.meta.url))).digest('hex').slice(0, 8)}`;
 // Browsers keep files for a while: a new script next to yesterday's one would break the page, so every module and the tabs' pictures carry a version.
 const modules = JSON.stringify({ imports: Object.fromEntries(['mac', 'drop', 'pets', 'game', 'places'].map((name) => [`./js/${name}.js`, `./${stamp(`js/${name}.js`)}`])) });
@@ -226,6 +228,7 @@ ${t.made ? `<aside class="made"><div class="wrap"><i class="flag" aria-hidden="t
     <p class="out up">${t.privacy.out}</p>
     <dl class="where">${t.privacy.list.map(([name, text]) => `<div class="up"><dt>${name}</dt><dd>${text}</dd></div>`).join('')}</dl>
     <p class="note up">${t.privacy.note}</p>
+    <p class="note up">${t.privacy.site}</p>
   </div>
 </section>
 
@@ -286,7 +289,8 @@ ${t.made ? `<aside class="made"><div class="wrap"><i class="flag" aria-hidden="t
 </footer>
 <script id="words" type="application/json">${JSON.stringify(Object.fromEntries(['fluff', 'scruff'].map((who) => [who, { ...only(t.js, who), title: only(t.title, who), sent: only(t.phone.copied, who), got: only(t.hero.copied, who), link: url }]))).replace(/</g, '\\u003c')}</script>
 <script type="module" src="${stamp('js/site.js')}"></script>
-</body>
+${counter && `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${counter}"}'></script>
+`}</body>
 </html>
 `;
 }

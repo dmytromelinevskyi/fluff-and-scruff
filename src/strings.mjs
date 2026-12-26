@@ -63,7 +63,7 @@ export const uk = {
   },
   privacy: {
     kicker: 'Приватність', title: [['Пухлик знає багато.'], ['І мовчить.', 'hot']],
-    lead: 'Буфер, нотатки й сейф лежать тільки на твоєму Маку, а паролі з менеджерів паролів у буфер Пухлика не потрапляють. Реєстрації, статистики й реклами немає. Спочатку macOS спитає про сповіщення, Робочий стіл і Завантаження, а про решту, коли ввімкнеш функцію, якій це потрібно.',
+    lead: 'Буфер, нотатки й сейф лежать тільки на твоєму Маку, а паролі з менеджерів паролів у буфер Пухлика не потрапляють. У застосунку немає ні реєстрації, ні статистики, ні реклами. Спочатку macOS спитає про сповіщення, Робочий стіл і Завантаження, а про решту, коли ввімкнеш функцію, якій це потрібно.',
     out: 'В інтернет Пухлик ходить у справах:',
     list: [
       ['Оновлення', 'GitHub: чи вийшла нова версія.'],
@@ -78,6 +78,7 @@ export const uk = {
       ['Homebrew', 'Якщо він у тебе стоїть, Пухлик просить його перевірити оновлення. На свої сервери й GitHub Homebrew ходить сам.'],
     ],
     note: 'Apple перевірила застосунок на шкідливий код. Робить його одна людина в Україні.',
+    site: 'А цей сайт рахує відвідини через Cloudflare Web Analytics: яку сторінку відкрили, звідки прийшли, країну, браузер і тип пристрою. Без cookies і без стеження за тобою на інших сайтах. У самому Пухлику лічильника немає.',
   },
   all: {
     kicker: 'Усе й одразу', title: [['Ми порахували все,'], ['що він уміє.', 'hot']],
@@ -203,7 +204,7 @@ export const en = {
   made: { title: 'Made in Ukraine', text: 'And you can tell. When an air-raid alert begins, the island flashes yellow for drones or red for missiles, and Fluff calls you to the shelter. When the power goes out, a candle burns on the island until it’s due back. Power-cut schedules, bank rates and tax dates for Ukraine live here too.' },
   privacy: {
     kicker: 'Privacy', title: [['Fluff knows a lot.'], ['And says nothing.', 'hot']],
-    lead: 'Your clipboard, notes and vault stay on your Mac, and passwords from password managers never get into Fluff’s clipboard. There is no sign-up, no statistics and no ads. At first macOS asks about notifications, the Desktop and Downloads. Other permissions come up when you turn on something that needs them.',
+    lead: 'Your clipboard, notes and vault stay on your Mac, and passwords from password managers never get into Fluff’s clipboard. The app has no sign-up, no statistics and no ads. At first macOS asks about notifications, the Desktop and Downloads. Other permissions come up when you turn on something that needs them.',
     out: 'Fluff goes online only on business:',
     list: [
       ['Updates', 'GitHub: whether a new version is out.'],
@@ -218,6 +219,7 @@ export const en = {
       ['EcoFlow stations', 'Your email and password go to ecoflow.com once, to learn the account’s number. The password isn’t kept. After that it’s all Bluetooth.'],
     ],
     note: 'Apple has checked the app for malicious code. One person in Ukraine makes it.',
+    site: 'This site does count visits, with Cloudflare Web Analytics: the page opened, where people came from, the country, the browser and the kind of device. It sets no cookies (Fluff would have eaten them) and doesn’t follow you to other sites. Fluff himself has no counter.',
   },
   all: {
     kicker: 'All of it at once', title: [['We counted everything'], ['he can do.', 'hot']],

@@ -57,7 +57,7 @@ export const uk = {
   },
   privacy: {
     kicker: 'Секрети', title: [['Бухлик знає все.'], ['Але не стукач.']],
-    lead: 'Буфер, нотатки й сейф лежать тільки на твоєму Маку, а паролів із менеджерів паролів Бухлик не запам’ятовує, він і свій забув. Ні реєстрації, ні статистики, ні реклами: Бухлик і так про тебе знає забагато. Спочатку macOS спитає про сповіщення, Робочий стіл і Завантаження, а про решту, коли ввімкнеш те, чому це треба.',
+    lead: 'Буфер, нотатки й сейф лежать тільки на твоєму Маку, а паролів із менеджерів паролів Бухлик не запам’ятовує, він і свій забув. У застосунку ні реєстрації, ні статистики, ні реклами: Бухлик і так про тебе знає забагато. Спочатку macOS спитає про сповіщення, Робочий стіл і Завантаження, а про решту, коли ввімкнеш те, чому це треба.',
     out: 'В інтернет Бухлик виходить, як по хліб:',
     list: [
       [, 'GitHub: чи викотили нову версію.'],
@@ -72,6 +72,7 @@ export const uk = {
       [, 'Якщо він у тебе стоїть, Бухлик просить його глянути, чи є оновлення. По них Homebrew ходить сам: на свої сервери й GitHub.'],
     ],
     note: 'Apple перевірила застосунок на шкідливий код. Шкідливий тут тільки характер. Робить усе одна людина в Україні.',
+    site: 'А цей сайт рахує, скільки вас зайшло, через Cloudflare Web Analytics: сторінка, звідки прийшли, країна, браузер і тип пристрою. Без cookies і без хвоста за тобою по інших сайтах. У самому застосунку лічильника немає, Бухлик рахує тільки чарки.',
   },
   all: {
     kicker: 'Гуртом', title: [['Ми порахували все,'], ['поки були тверезі.']],
@@ -182,7 +183,7 @@ export const en = {
   made: { text: 'And you can tell. When an air-raid alert begins, the island flashes yellow or red, and even Scruff drops the jokes and calls you to the shelter. When the power goes out, a candle burns on the island, so at least you’ll find the beer. Power-cut schedules, bank rates and tax dates for Ukraine live here too.' },
   privacy: {
     kicker: 'Secrets', title: [['Scruff knows it all.'], ['But he’s no snitch.']],
-    lead: 'Your clipboard, notes and vault stay on your Mac, and Scruff doesn’t remember passwords from password managers. He forgot his own, too. No sign-up, no statistics, no ads: Scruff knows too much about you as it is. At first macOS asks about notifications, the Desktop and Downloads. Other permissions come up when you turn on something that needs them.',
+    lead: 'Your clipboard, notes and vault stay on your Mac, and Scruff doesn’t remember passwords from password managers. He forgot his own, too. The app has no sign-up, no statistics, no ads: Scruff knows too much about you as it is. At first macOS asks about notifications, the Desktop and Downloads. Other permissions come up when you turn on something that needs them.',
     out: 'Scruff goes online like he goes to the shop. Only for:',
     list: [
       [, 'GitHub: whether they’ve rolled out a new version.'],
@@ -197,6 +198,7 @@ export const en = {
       [, 'Your email and password go to ecoflow.com once, to learn the account’s number. Scruff forgets the password at once, he’s good at that. After that it’s all Bluetooth.'],
     ],
     note: 'Apple has checked the app for malicious code. The only malicious thing here is the attitude. One person in Ukraine makes it.',
+    site: 'This site does count heads, with Cloudflare Web Analytics: the page opened, where you came from, the country, the browser and the kind of device. No cookies, and nobody tails you to other sites. The app itself has no counter: the only thing Scruff counts is shots.',
   },
   all: {
     kicker: 'The whole lot', title: [['We counted everything'], ['while we were sober.']],

@@ -389,6 +389,7 @@ html.scruff .red { background: oklch(58% 0.14 145); box-shadow: inset 0 2px 0 ok
 .out { margin-top: 48px; font: 600 24px/1.3 var(--display); letter-spacing: -0.02em; }
 .out + .where { margin-top: 28px; }
 #privacy .note { margin-top: 48px; max-width: none; }
+#privacy .note + .note { margin-top: 12px; }
 .made { background: var(--pale); color: var(--pale-ink); padding: 0 0 72px; position: relative; z-index: 3; transition: background 0.8s; }
 .made .wrap { display: flex; align-items: center; gap: 22px; }
 .made p { max-width: 760px; font-size: 18px; }
