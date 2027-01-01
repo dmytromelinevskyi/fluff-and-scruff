@@ -68,7 +68,7 @@ const mac = (t) => `
   <div class="lid"><div class="screen"><div class="cam"><i class="sun" aria-hidden="true"></i>
     <div class="menubar" aria-hidden="true"><b>${t.js.you}</b>${t.js.menu.map((item) => `<span>${item}</span>`).join('')}<time data-clock>14:15</time></div>
     <div class="window pad" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span>${t.js.noteTitle}</span></div><p>${t.js.home}<mark>${t.js.address}</mark></p></div>
-    <div class="window chat" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span>${t.js.guest}</span></div><p class="theirs"></p><p class="mine"></p></div>
+    <div class="window chat" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span>${t.js.guest}</span></div><p class="theirs"></p><p class="mine"></p><p class="typed"><span></span><i></i></p></div>
     <div class="window job" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><span></span></div><p><b></b><em></em></p><u><i></i></u></div>
     <img class="opened-window" alt="" aria-hidden="true">
     <div class="dockbar" aria-hidden="true"><img src="${stamp('assets/dock.webp')}" alt="" width="772" height="100"></div>
@@ -85,6 +85,9 @@ const mac = (t) => `
       <div class="open"><img class="shot a" alt="" width="${WIDTH * 2}" height="${HEIGHT * 2}"><img class="shot b" alt="" width="${WIDTH * 2}" height="${HEIGHT * 2}"><video class="film" muted loop playsinline preload="none" disableremoteplayback></video>${pet('happy', ' data-open-pet')}<i class="ring"></i></div>
     </div>
     <div class="drop" aria-hidden="true"><canvas></canvas><div class="words"></div></div>
+    <div class="sheet" aria-hidden="true"><img alt=""></div>
+    <div class="locked" aria-hidden="true"><p>${t.js.today}</p><time data-clock>17:20</time><i></i><small>${t.js.unlock}</small></div>
+    <div class="song" aria-hidden="true"><img alt=""><i></i></div>
     <video class="arcade" muted loop playsinline preload="none" disableremoteplayback aria-hidden="true"></video>
     <div class="flash" aria-hidden="true"></div>
     <svg class="cursor" viewBox="0 0 24 34" aria-hidden="true"><path d="M2 2v25l6-6 4.4 10.2 4.8-2L12.8 19H21z"/></svg>

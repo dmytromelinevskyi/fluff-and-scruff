@@ -20,7 +20,10 @@ export const shots = {
   friends: { tab: 'friends', env: { FLUFF_RENDER_FRIENDS: '1' } },
   music: { tab: 'music', env: { FLUFF_RENDER_TRACK: '1' } },
   sound: { tab: 'sound' },
-  timer: { tab: 'timer' },
+  focus: { tab: 'focus', env: { FLUFF_RENDER_SOUNDS: 'rain:3,fire:4' } },
+  tasks: { tab: 'tasks' },
+  hours: { tab: 'hours' },
+  timer: { tab: 'timer', env: { FLUFF_RENDER_TIMER: 'three' } },
   pomodoro: { tab: 'timer', env: { FLUFF_RENDER_TIMER: 'work' } },
   events: { tab: 'clock' },
   clipboard: { tab: 'clipboard' },
@@ -33,6 +36,7 @@ export const shots = {
   actions: { tab: 'actions' },
   devices: { tab: 'devices' },
   notifications: { tab: 'notifications' },
+  letters: { tab: 'notifications', env: { FLUFF_RENDER_LETTERS: '1' } },
   claude: { tab: 'claude' },
   light: { tab: 'light', env: { FLUFF_RENDER_LIGHT: 'day' }, langs: ['uk', 'en'] },
   rates: { tab: 'rates', env: { ...open } },
@@ -62,6 +66,8 @@ export const shots = {
   editor: { flag: '--render-demo-editor' },
   snippets: { flag: '--render-settings', after: () => ['snippets'] },
   dmg: { flag: '--render-demo-dmg' },
+  // What lies over the desktop, on a clear background: a notification as a line under the notch, the paper of the dictation, the song on the locked screen, the large sign.
+  ...Object.fromEntries(['line', 'code', 'copied', 'paper0', 'paper1', 'paper2', 'paper3', 'paper4', 'song1', 'song2', 'song3', 'record', 'sign', 'answer'].map((name) => [name, { flag: '--render-scene', after: () => [name] }])),
   // The talk with a friend, a line further in every picture, and a group's one.
   ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((step) => [`talk${step}`, { flag: '--render-chat', env: { FLUFF_RENDER_FRIENDS: '1', FLUFF_RENDER_FRAME: '1', FLUFF_RENDER_HEIGHT: '590', FLUFF_RENDER_CHAT: `${step}` } }])),
   group: { flag: '--render-chat', env: { FLUFF_RENDER_FRIENDS: '1', FLUFF_RENDER_FRAME: '1', FLUFF_RENDER_HEIGHT: '462', FLUFF_RENDER_GROUP: '1' } },

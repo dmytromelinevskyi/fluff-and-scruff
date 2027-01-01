@@ -25,7 +25,7 @@ export const shotURL = (name) => `assets/tabs/${name}-${lang}${isScruff() ? '-sc
 
 // How the sections stand in the camera's row; what each opens, and where every picture of the site belongs. The demo's icons really work.
 const rows = { left: [['home'], ['pet', 'games', 'friends'], ['sound', 'time']], right: [['files', 'vault'], ['mac', 'agents'], ['money', 'ukraine']] };
-const tabs = { home: ['home'], pet: ['pet', 'wardrobe', 'levels'], games: ['games', 'play'], friends: ['friends'], sound: ['music', 'sound'], time: ['timer', 'events'], files: ['clipboard', 'shelf', 'notes'], vault: ['cards'], mac: ['mac', 'power', 'actions', 'devices', 'notifications'], agents: ['claude'], money: ['money', 'analytics', 'invest', 'goals', 'split', 'clients', 'rates'], ukraine: ['light'] };
+const tabs = { home: ['home'], pet: ['pet', 'wardrobe', 'levels'], games: ['games', 'play'], friends: ['friends'], sound: ['music', 'focus', 'sound'], time: ['tasks', 'timer', 'events', 'notes', 'hours'], files: ['clipboard', 'shelf'], vault: ['cards'], mac: ['mac', 'power', 'actions', 'devices', 'notifications', 'letters'], agents: ['claude'], money: ['money', 'analytics', 'invest', 'goals', 'split', 'clients', 'rates'], ukraine: ['light'] };
 const sectionOf = (tab) => Object.keys(tabs).find((name) => tabs[name].includes(tab));
 
 // A closed section is a 32-point icon; the open one is its pill with 7 points of air on both sides.
@@ -51,12 +51,12 @@ const tabAt = (x, tab) => tabs[sectionOf(tab)].find((name) => { const [from, to]
 
 export function createMac(root, words) {
   const $ = (selector) => root.querySelector(selector);
-  const cam = $('.cam'), screen = $('.screen'), island = $('.island'), cursor = $('.cursor'), ring = $('.ring'), glow = $('.glow'), keys = $('.keys'), edges = $('.edges'), note = $('.window.pad'), chat = $('.window.chat'), job = $('.window.job'), mobile = $('.mobile'), mark = $('mark'), film = $('.film'), arcade = $('.arcade'), flash = $('.flash'), right = $('.right'), guest = $('.guest'), pet = $('[data-mac-pet]'), big = $('[data-open-pet]'), star = $('[data-star]'), bar = $('.dockbar'), panel = $('.panel'), opened = $('.opened-window'), clock = $('[data-clock]');
+  const cam = $('.cam'), screen = $('.screen'), island = $('.island'), cursor = $('.cursor'), ring = $('.ring'), glow = $('.glow'), keys = $('.keys'), edges = $('.edges'), note = $('.window.pad'), chat = $('.window.chat'), job = $('.window.job'), mobile = $('.mobile'), mark = $('mark'), film = $('.film'), arcade = $('.arcade'), flash = $('.flash'), right = $('.right'), guest = $('.guest'), pet = $('[data-mac-pet]'), big = $('[data-open-pet]'), star = $('[data-star]'), bar = $('.dockbar'), panel = $('.panel'), opened = $('.opened-window'), sheet = $('.sheet'), song = $('.song'), clocks = root.querySelectorAll('[data-clock]');
   const drop = createDrop($('.drop'), { unit: () => screen.clientWidth / DESK, zoom: () => stage.view?.[0] || 1 });
   const shots = [...root.querySelectorAll('.shot')];
   const small = () => matchMedia('(max-width: 1080px)').matches;
   let tab = null, run = 0, visiting = false, scene = null, shown = '', iw = 281;
-  const tick = () => { clock.textContent = shown || new Date().toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' }); };
+  const tick = () => clocks.forEach((clock) => { clock.textContent = shown || new Date().toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' }); });
 
   const url = (name) => shotURL(name === 'pet' && !still ? 'petbare' : name);
   const cache = new Map();
@@ -169,6 +169,24 @@ export function createMac(root, words) {
     key(...names) { keys.innerHTML = names.map((name) => `<kbd>${name}</kbd>`).join(''); keys.classList.add('on'); setTimeout(() => keys.classList.remove('on'), 1100); },
     pointer(x, y, ms = 700) { if (small()) return; cursor.style.setProperty('--ms', `${ms}ms`); cursor.style.setProperty('--x', x); cursor.style.setProperty('--y', y); cursor.classList.add('on'); },
     tap() { cursor.classList.add('down'); setTimeout(() => cursor.classList.remove('down'), 160); },
+    // A key that is held down for as long as the scene needs it.
+    hold(name) { keys.classList.toggle('held', !!name); if (name) { keys.innerHTML = `<kbd>${name}</kbd>`; } keys.classList.toggle('on', !!name); },
+    // What grows from under the notch: a notification's line beside the island, or the paper of the dictation over it. The next picture takes the place of the last one.
+    async sheet(name, over = false) {
+      if (!name) { sheet.classList.remove('on'); return; }
+      await picture(name);
+      const image = sheet.firstElementChild, next = image.cloneNode();
+      next.src = url(name); await ready(next); image.replaceWith(next);
+      sheet.classList.toggle('over', over); sheet.style.setProperty('--w', over ? 470 : 440); sheet.classList.add('on');
+    },
+    // The Mac is locked: only the sky, the clock and his card are left.
+    lock(on) { cam.classList.toggle('is-locked', on); if (!on) song.classList.remove('on'); },
+    async song(name) {
+      await picture(name); await picture('record');
+      const image = song.firstElementChild, next = image.cloneNode();
+      next.src = url(name); await ready(next); image.replaceWith(next);
+      song.lastElementChild.style.backgroundImage = `url("${url('record')}")`; song.classList.add('on');
+    },
     shake(on) { cam.classList.toggle('loud', on); },
     ring(x, y, w, h) { for (const [key, value] of Object.entries({ x, y, w, h })) ring.style.setProperty(`--${key}`, value); ring.classList.add('on'); },
     bits(kind, x, y) {
@@ -177,18 +195,18 @@ export function createMac(root, words) {
       burst(isScruff() ? 'beer' : kind, box.left + x * unit, box.top + y * unit, 8);
     },
     // What the note says, and what of it gets copied.
-    write(text, hit) { note.querySelector('p').firstChild.data = words[text]; mark.textContent = words[hit]; chat.classList.remove('sent'); chat.querySelector('.theirs').textContent = words.where; chat.querySelector('.mine').textContent = words.address; },
+    write(text, hit) { note.querySelector('p').firstChild.data = words[text]; mark.textContent = words[hit]; chat.classList.remove('sent', 'typing'); chat.querySelector('.theirs').textContent = words.where; chat.querySelector('.mine').textContent = words.address; },
     reset() {
       island.classList.remove('is-open'); cam.classList.remove('opened');
       drop.clear();
       film.pause(); film.classList.remove('on'); arcade.pause(); cam.classList.remove('playing', 'loud');
-      [bar, panel, opened, note, chat, job, mobile, arcade, mark, keys, glow, edges, cursor, guest, ring, flash].forEach((part) => part.classList.remove('on'));
-      stage.dark(0);
+      [bar, panel, opened, note, chat, job, mobile, arcade, mark, keys, glow, edges, cursor, guest, ring, flash, sheet, song].forEach((part) => part.classList.remove('on'));
+      stage.dark(0); stage.hold(); stage.lock(false); chat.classList.remove('typing');
       opened.classList.remove('talk'); stage.lid(false); stage.pet('idle'); stage.wing(); stage.hop(false); stage.out(false); stage.near();
     },
   };
   const sign = (path, colour, text = '') => `<svg viewBox="0 0 8 8" fill="${colour}" shape-rendering="crispEdges"><path fill-rule="evenodd" d="${path}"/></svg>${text}`;
-  const song = '<i class="cover"></i><span class="eq"><i></i><i></i><i></i><i></i></span>';
+  const playing = '<i class="cover"></i><span class="eq"><i></i><i></i><i></i><i></i></span>';
 
   // What several scenes do.
   const copied = async (look, x, y) => { stage.key('⌘', 'C'); stage.fly(look, x, y); await new Promise((go) => setTimeout(go, 650)); stage.pet('clapping'); };
@@ -243,7 +261,7 @@ export function createMac(root, words) {
         ['earsCovered', 'day', '11:05', sign('M0 3h2v2H0zM2 2h1v4H2zM3 1h1v6H3zM5 3h1v2H5zM7 1h1v6H7z', '#fff', '100%'), 'loud'],
         ['posing', 'day', '13:40', sign('M2 1h3v1h3v5H0V2h2zM3 3v2h2V3z', '#fff')],
         ['hot', 'day', '16:10', sign('M3 0h2v5h1v2H5v1H3V7H2V5h1z', '#ff5a4a', `<b class="hot">${words.hot}</b>`), '', '#ff6a2a'],
-        ['dancing', 'dusk', '18:00', song],
+        ['dancing', 'dusk', '18:00', playing],
         [isScruff() ? 'laughing' : 'yawning', 'night', '03:00', sign('M3 0h3v1H5v1H4v3h1v1h2v1H6v1H3V7H2V6H1V2h1V1h1z', '#ffe9a8', '03:00')],
       ];
       moments.forEach(([mood]) => preload(who(), mood));
@@ -317,7 +335,7 @@ export function createMac(root, words) {
       stage.hush(); guest.classList.remove('on'); await wait(600);
     },
     async call(wait) {
-      stage.wing(song, 318); stage.pet('dancing'); await wait(1800);
+      stage.wing(playing, 318); stage.pet('dancing'); await wait(1800);
       stage.pet('surprised'); stage.say(words.meet); await wait(3400);
       stage.hush(); stage.pointer(595, 250, 10); await wait(200); stage.pointer(465, 18); await wait(750);
       await stage.open('events'); await wait(900);
@@ -340,6 +358,52 @@ export function createMac(root, words) {
       cursor.classList.remove('on'); await stage.window('editor'); stage.look(small() ? 1.75 : 1.5, 465, 285); await wait(3600);
       stage.near(); stage.pet('clapping'); await wait(500);
       stage.say(words.hidden); await wait(3600);
+    },
+    // An answer said aloud: the key is held, the words land on the paper as they come, and the text goes where the cursor is.
+    async voice(wait) {
+      ['paper0', 'paper1', 'paper2', 'paper3', 'paper4'].forEach(picture);
+      const field = chat.querySelector('.typed span');
+      stage.write('home', 'address'); chat.querySelector('.theirs').textContent = words.ask; field.textContent = '';
+      chat.classList.add('typing'); stage.look(small() ? 1.9 : 1.4, MIDDLE, 0); await wait(300);
+      chat.classList.add('on'); await wait(1700);
+      stage.hold('⌘'); await wait(250);
+      for (const [step, ms] of [[0, 1100], [1, 900], [2, 900], [3, 1500]]) { await stage.sheet(`paper${step}`, true); await wait(ms); }
+      stage.hold(); await stage.sheet('paper4', true); field.textContent = words.said; await wait(1700);
+      stage.sheet(); stage.pet('clapping'); await wait(700);
+      stage.say(words.spoken); await wait(3200);
+    },
+    // A friend's message and a bank's code come as a line under the notch; what came while nobody looked waits in the letter box.
+    async letters(wait) {
+      ['line', 'code', 'copied', 'letters'].forEach(picture);
+      await wait(600);
+      stage.pet('surprised'); await stage.sheet('line'); await wait(3000);
+      stage.sheet(); stage.pet('idle'); await wait(900);
+      stage.pointer(640, 250, 10); await stage.sheet('code'); await wait(900);
+      stage.pointer(618, 56); await wait(1000);
+      stage.tap(); await stage.sheet('copied'); stage.pet('clapping'); await wait(1700);
+      stage.sheet(); cursor.classList.remove('on'); stage.pet('idle'); await wait(1000);
+      // Nobody is at the Mac for a while.
+      for (const [index, hour] of (uk ? ['15:10', '15:25', '15:40'] : ['14:25', '14:40', '14:55']).entries()) { stage.time('day', hour); stage.wing(`<i class="post"></i><span>${index + 1}</span>`, 330); await wait(800); }
+      stage.pet('happy'); stage.pointer(595, 250, 10); await wait(300); stage.pointer(465, 18); await wait(750);
+      await stage.open('letters'); stage.wing(); await wait(900); stage.part(520, 120, 1.5); await wait(3400);
+      stage.pointer(675, 430); await wait(500);
+      stage.close(); stage.pet('happy'); await wait(700);
+      stage.say(words.letters); await wait(3800);
+    },
+    // The Mac is locked, its owner has gone for tea, and the song goes on with its words.
+    async lock(wait) {
+      ['song1', 'song2', 'song3', 'record'].forEach(picture);
+      const tall = DESK * screen.clientHeight / screen.clientWidth;
+      stage.wing(playing, 318); stage.pet('dancing'); await wait(1900);
+      stage.far(); await wait(900); stage.key('⌃', '⌘', 'Q'); await wait(900);
+      stage.wing('', 185); stage.lock(true); await wait(1100); await stage.song('song1'); await wait(1300);
+      stage.look(small() ? 2.1 : 1.7, small() ? 214 : 240, tall - 120); await wait(2400);
+      await stage.song('song2'); await wait(2800);
+      await stage.song('song3'); await wait(2900);
+      stage.far(); await wait(1300);
+      stage.time('dusk', uk ? '17:35' : '17:15'); await wait(600);
+      stage.lock(false); stage.wing(playing, 318); await wait(500); stage.near(); stage.pet('happy'); await wait(700);
+      stage.say(words.back); await wait(3600);
     },
     // An app of 412 MB has left almost four gigabytes behind: all of it goes at once.
     async uninstall(wait) {
@@ -389,7 +453,7 @@ export function createMac(root, words) {
       stage.edges(false); stage.wing(); stage.near(); stage.glow('#2fd06a'); stage.pet('clapping'); stage.say(words.over, undefined, 'calm'); await wait(3400);
       stage.glow(); stage.hush(); stage.pointer(595, 250, 10); await wait(200); stage.pointer(465, 18); await wait(800);
       await stage.open('light'); await wait(1300);
-      stage.part(500, 130, 1.8); stage.pointer(LEFT + 520, 140); await wait(2600);
+      stage.part(500, 170, 1.8); stage.pointer(LEFT + 480, 188); await wait(2600);
       stage.far(); stage.pointer(LEFT + 688, 17); await wait(900);
       stage.tap(); await stage.show('banks'); await wait(900); stage.part(620, 170, 1.8); stage.pointer(LEFT + 789, 146); await wait(3600);
     },
@@ -440,9 +504,9 @@ export function createMac(root, words) {
     },
   };
   // The day goes by on the Mac as well: what each scene finds in the sky and on the clock.
-  const hours = { hero: ['morning', '08:00'], ukraine: ['morning', '08:30'], windows: ['day', uk ? '09:40' : '09:20'], copy: ['day', uk ? '10:50' : '10:15'], shot: ['day', uk ? '12:00' : '11:30'], call: ['day', uk ? '14:00' : '13:00'], uninstall: ['day', '15:30'], lid: ['dusk', '18:30'], life: ['dusk', '19:30'], chat: ['night', '20:15'], games: ['night', '21:00'] };
+  const hours = { hero: ['morning', '08:00'], ukraine: ['morning', '08:30'], windows: ['day', uk ? '09:40' : '09:20'], copy: ['day', uk ? '10:50' : '10:15'], shot: ['day', uk ? '12:00' : '11:30'], call: ['day', uk ? '14:00' : '13:00'], uninstall: ['day', uk ? '16:10' : '15:30'], voice: ['day', uk ? '13:00' : '12:15'], letters: ['day', uk ? '15:00' : '14:15'], lock: ['dusk', uk ? '17:20' : '17:00'], lid: ['dusk', '18:30'], life: ['dusk', '19:30'], chat: ['night', '20:15'], games: ['night', '21:00'] };
   // With «reduce motion» a step is one picture: what its scene comes to.
-  const poses = { hero: 'clipboard', life: 'pet', call: 'sound', shot: 'clipboard', uninstall: 'mac', lid: 'actions', copy: 'clipboard', chat: 'friends', windows: 'actions', games: 'games', ukraine: 'light' };
+  const poses = { voice: 'notes', letters: 'letters', lock: 'music', hero: 'clipboard', life: 'pet', call: 'sound', shot: 'clipboard', uninstall: 'mac', lid: 'actions', copy: 'clipboard', chat: 'friends', windows: 'actions', games: 'games', ukraine: 'light' };
 
   async function play(name) {
     const mine = ++run;
@@ -450,6 +514,8 @@ export function createMac(root, words) {
     stage.time(...(hours[name] || ['night', '']));
     stage.reset();
     if (still && name === 'windows') { stage.far(); stage.dock(true); await stage.panel('switcher2', 33, 185, 864); return; }
+    if (still && name === 'voice') { stage.pet('happy'); await stage.sheet('paper3', true); return; }
+    if (still && name === 'lock') { stage.far(); stage.wing('', 185); stage.lock(true); await stage.song('song2'); return; }
     if (still) { await stage.show(poses[name]); if (mine === run) { stage.far(); cam.classList.add('opened'); island.classList.add('is-open'); } return; }
     const wait = (ms) => new Promise((go, stop) => setTimeout(() => {
       const on = () => (mine !== run ? stop(new Error('cut')) : document.hidden ? setTimeout(on, 400) : go());
@@ -465,8 +531,8 @@ export function createMac(root, words) {
     if (visiting) return;
     visiting = true; run++;
     const name = poses[scene];
-    [bar, panel, opened, note, chat, job, mobile, arcade, mark, keys, cursor, glow, edges].forEach((part) => part.classList.remove('on'));
-    stage.dark(0); arcade.pause(); cam.classList.remove('playing', 'loud'); stage.lid(false); stage.wing();
+    [bar, panel, opened, note, chat, job, mobile, arcade, mark, keys, cursor, glow, edges, sheet, song].forEach((part) => part.classList.remove('on'));
+    stage.dark(0); stage.hold(); stage.lock(false); arcade.pause(); cam.classList.remove('playing', 'loud'); stage.lid(false); stage.wing();
     stage.big('happy');
     stage.out(false); if (scene === 'hero') stage.hop(true);
     await stage.open(name);

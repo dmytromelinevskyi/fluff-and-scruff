@@ -232,9 +232,34 @@ html.scruff .sober { display: none; }
 .panel { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); filter: drop-shadow(0 calc(16 * var(--u)) calc(26 * var(--u)) rgba(10, 14, 30, 0.45)); opacity: 0; transition: opacity 0.14s; }
 .panel.on { opacity: 1; }
 .panel img { display: block; width: 100%; height: auto; }
+/* A line beside the island or the paper over it: both grow from the notch. */
+.sheet { position: absolute; top: 0; left: 50%; width: calc(var(--w, 440) * var(--u)); translate: -50% 0; z-index: 1; pointer-events: none; visibility: hidden; clip-path: inset(0 20% 80% round 0 0 calc(12 * var(--u)) calc(12 * var(--u))); transition: clip-path 0.3s var(--ease), visibility 0s 0.3s; }
+.sheet.over { z-index: 3; }
+.sheet.on { visibility: visible; clip-path: inset(0 0 0 round 0); transition: clip-path 0.55s var(--spring); }
+.sheet img, .song img { display: block; width: 100%; height: auto; }
+.window.chat .typed { display: none; }
+.window.chat.typing { top: calc(178 * var(--u)); padding-bottom: 0; }
+.window.chat.typing .mine { display: none; }
+.window.chat.typing .typed { display: block; width: auto; max-width: none; min-height: calc(36 * var(--u)); margin: calc(14 * var(--u)); background: none; box-shadow: inset 0 0 0 calc(1.5 * var(--u)) #cfcfd6; }
+.typed i { display: inline-block; width: calc(2 * var(--u)); height: 1.15em; margin-left: calc(1 * var(--u)); vertical-align: -0.2em; background: #2f7de1; animation: caret 1.1s step-end infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.post { width: calc(18 * var(--u)); aspect-ratio: 1; background: url("../assets/box.webp") 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+/* The locked screen: what stood on the desktop is gone, the sky stays. */
+.locked { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: calc(64 * var(--u)) 0 calc(30 * var(--u)); color: #fff; text-align: center; opacity: 0; transition: opacity 0.45s; pointer-events: none; }
+.is-locked .locked { opacity: 1; }
+.is-locked .closed, .is-locked .menubar { opacity: 0; transition: opacity 0.2s; }
+.locked p { font-size: calc(20 * var(--u)); font-weight: 600; opacity: 0.9; }
+.locked time { font-size: calc(96 * var(--u)); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; opacity: 0.92; }
+.locked i { width: calc(44 * var(--u)); aspect-ratio: 1; margin-top: auto; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #fff 0 20%, transparent 21%), radial-gradient(circle at 50% 100%, #fff 0 42%, transparent 43%), rgba(255, 255, 255, 0.35); }
+.locked small { margin-top: calc(8 * var(--u)); font-size: calc(12 * var(--u)); opacity: 0.8; }
+.song { position: absolute; left: calc(28 * var(--u)); bottom: calc(28 * var(--u)); width: calc(372 * var(--u)); z-index: 2; opacity: 0; transform: translateY(calc(14 * var(--u))); transition: opacity 0.4s, transform 0.6s var(--ease); pointer-events: none; }
+.song.on { opacity: 1; transform: none; }
+.song i { position: absolute; left: calc(112 * var(--u)); top: calc(21 * var(--u)); width: calc(93 * var(--u)); aspect-ratio: 1; background: 0 0 / 2400% 100% no-repeat; image-rendering: pixelated; animation: record 3s steps(24, jump-none) infinite; }
+@keyframes record { to { background-position: 100% 0; } }
 .keys { position: absolute; left: 50%; bottom: calc(44 * var(--u)); translate: -50% 0; display: flex; gap: calc(7 * var(--u)); opacity: 0; transition: opacity 0.2s; }
 .keys.on { opacity: 1; }
 .dockbar.on ~ .keys { bottom: calc(88 * var(--u)); }
+.keys.held { bottom: auto; top: calc(350 * var(--u)); }
 .keys kbd { font: 600 calc(19 * var(--u)) / 1 system-ui, -apple-system; display: grid; place-items: center; min-width: calc(46 * var(--u)); height: calc(46 * var(--u)); border-radius: calc(11 * var(--u)); color: #f4f2ea; background: rgba(12, 15, 18, 0.86); border-bottom: calc(3 * var(--u)) solid #000; animation: press 0.35s var(--ease); }
 @keyframes press { 0% { transform: translateY(calc(-9 * var(--u))); } 60% { transform: translateY(calc(2 * var(--u))); } }
 .island { position: absolute; top: 0; left: 50%; translate: -50% 0; width: calc(var(--iw, 281) * var(--u)); height: calc(32 * var(--u)); border-radius: 0 0 calc(12 * var(--u)) calc(12 * var(--u)); background: #000; overflow: hidden; transition: width 0.7s var(--spring), height 0.7s var(--spring), border-radius 0.4s; cursor: pointer; z-index: 2; }

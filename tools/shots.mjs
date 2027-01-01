@@ -14,7 +14,9 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const app = process.env.FLUFF_APP || join(root, '../Fluff-and-Scruff/.build/debug/FluffAndScruff');
 if (!existsSync(app)) throw new Error(`No debug build of the app at ${app}`);
 const only = process.argv.slice(2).filter((name) => name !== '--places'), measure = process.argv.includes('--places'), folder = mkdtempSync(join(tmpdir(), 'fluff-shots-'));
-const run = (file, args, env) => new Promise((done, fail) => execFile(file, args, { env: { ...process.env, ...env }, maxBuffer: 1e8 }, (error, out) => (error ? fail(error) : done(out))));
+// On every picture it is about ten in the morning, whenever they are made: a power schedule at night has nothing left to tell.
+const ahead = ((10 - new Date().getUTCHours() + 36) % 24) - 12, TZ = `Etc/GMT${ahead > 0 ? '-' : '+'}${Math.abs(ahead)}`;
+const run = (file, args, env) => new Promise((done, fail) => execFile(file, args, { env: { ...process.env, TZ, ...env }, maxBuffer: 1e8 }, (error, out) => (error ? fail(error) : done(out))));
 
 const jobs = [];
 for (const [name, shot] of Object.entries(shots)) {
@@ -27,10 +29,12 @@ async function draw({ name, shot, lang, who }) {
   const crop = shot.crop ? ['-crop', ...shot.crop.map(String)] : [];
   await run('cwebp', ['-quiet', '-q', '88', '-m', '6', '-sharp_yuv', ...crop, png, '-o', join(root, 'assets/tabs', `${file}.webp`)]);
 }
-if (!measure && (!only.length || only.includes('dock'))) {
-  const png = join(folder, 'dock.png');
-  await run(app, ['--render-demo-dock', png], stage('uk', 'fluff'));
-  await run('cwebp', ['-quiet', '-q', '90', '-m', '6', png, '-o', join(root, 'assets/dock.webp')]);
+// The same for both of them: the Dock and the letter box.
+for (const [name, args] of [['dock', (png) => ['--render-demo-dock', png]], ['box', (png) => ['--render-scene', png, 'box']]]) {
+  if (measure || only.length && !only.includes(name)) continue;
+  const png = join(folder, `${name}.png`);
+  await run(app, args(png), stage('uk', 'fluff'));
+  await run('cwebp', ['-quiet', '-q', '90', '-m', '6', png, '-o', join(root, `assets/${name}.webp`)]);
 }
 const queue = measure ? [] : [...jobs];
 await Promise.all(Array.from({ length: 6 }, async () => { for (let job; (job = queue.shift());) await draw(job); }));

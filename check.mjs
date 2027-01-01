@@ -15,10 +15,10 @@ const same = [
   [/^phone\.short$/, 'one word on the phone’s button'],
   [/^hero\.brew$|^hero\.tags\.[12]$/, 'a command and the system it needs'],
   [/^hero\.jobs\.\d\.0$/, 'anchors of the steps'],
-  [/^steps\.\d\.(id|time)$|^scruff\.time$/, 'hours'],
-  [/^steps\.\d\.tags\.\d$/, 'names of apps and plain facts'],
+  [/^steps\.\d+\.(id|time)$|^scruff\.time$/, 'hours'],
+  [/^steps\.\d+\.tags\.\d$/, 'names of apps and plain facts'],
   [/^look\.groups\.\d\.1\.\d\.0$/, 'names of pictures'],
-  [/^look\.groups\.\d\.0$/, 'Time, Mac, Ukraine'],
+  [/^look\.groups\.\d\.0$/, 'Day, Mac, Ukraine'],
   [/^made\.title$/, 'where it is made'],
   [/title\.0\.0$/, 'the first half of a title: the joke is in the second one'],
   [/^all\.groups\.\d\.(0|1\.\d+)$/, 'the wall of everything he does: a plain list'],
@@ -30,7 +30,7 @@ const same = [
   [/^money\.list\.\d\.0$/, 'names of pictures'],
   [/^game\.label$/, 'how to play, for screen readers'],
   [/^game\.best$|^price\.terminal$|^footer\.(releases|nav)$/, 'plain labels'],
-  [/^js\.(noteTitle|guest|home|page)$|^js\.menu\.\d$/, 'the made-up Mac: its menu, a note, a friend’s cat'],
+  [/^js\.(noteTitle|guest|home|page|today|unlock)$|^js\.menu\.\d$/, 'the made-up Mac: its menu, a note, a friend’s cat, what macOS says on its locked screen'],
 ];
 
 const troubles = [];
