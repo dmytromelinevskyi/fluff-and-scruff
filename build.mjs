@@ -227,6 +227,8 @@ ${t.made ? `<aside class="made"><div class="wrap"><i class="flag" aria-hidden="t
     <p class="lead up">${t.privacy.lead}</p>
     <p class="out up">${t.privacy.out}</p>
     <dl class="where">${t.privacy.list.map(([name, text]) => `<div class="up"><dt>${name}</dt><dd>${text}</dd></div>`).join('')}</dl>
+    <p class="out up">${t.privacy.stay}</p>
+    <dl class="where">${t.privacy.home.map(([name, text]) => `<div class="up"><dt>${name}</dt><dd>${text}</dd></div>`).join('')}</dl>
     <p class="note up">${t.privacy.note}</p>
     <p class="note up">${t.privacy.site}</p>
   </div>
